@@ -103,7 +103,7 @@ A migration is long, and an agent that rereads everything each turn burns its co
 <!-- agent:start -->
 | What the agent runs | Characters it reads |
 |---|---|
-| `mga status` | 264 |
+| `mga status` | 256 |
 | `mga compare --brief` | 164 |
 | the same result as full JSON | 246,540 |
 <!-- agent:end -->

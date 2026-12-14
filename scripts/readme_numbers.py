@@ -36,7 +36,7 @@ def quiet(argv):
 def build():
     if shutil.which("node") is None:
         sys.exit("node is needed to run the invoice-cli example")
-    work = Path(tempfile.mkdtemp())
+    work = Path(tempfile.mkdtemp()).resolve()
     shutil.copytree(ROOT / "examples", work / "examples", ignore=shutil.ignore_patterns(".migrate", "__pycache__"))
     rows, board, reports = [], [], {}
     for name, what, first in EXAMPLES:
@@ -91,6 +91,8 @@ def run(check):
     new = splice(splice(old, "numbers", table), "agent", agent)
     if check:
         if new != old:
+            import difflib
+            print("\n".join(difflib.unified_diff(old.split("\n"), new.split("\n"), "README.md", "fresh run", lineterm="", n=0)))
             print("README.md is out of date: run python scripts/readme_numbers.py")
             return 1
         print("README.md tables match a fresh run.")
