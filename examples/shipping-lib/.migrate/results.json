@@ -1,0 +1,56 @@
+{
+ "title": "Shipping quotes: branches to a rate table",
+ "seed": 7,
+ "totals": {
+  "cases": 1503,
+  "fields": 3006,
+  "same": 3006,
+  "different": 0,
+  "accepted": 0,
+  "unstable": 0,
+  "stale": 0,
+  "parity": 1.0
+ },
+ "probes": [
+  {
+   "probe": "small-domestic",
+   "cases": 1,
+   "fields": 2,
+   "same": 2,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "express-freight",
+   "cases": 1,
+   "fields": 2,
+   "same": 2,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "unknown-zone",
+   "cases": 1,
+   "fields": 2,
+   "same": 2,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "any-quote",
+   "cases": 1500,
+   "fields": 3000,
+   "same": 3000,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Three migrations, one cutover board · cutover board</title><style>
+:root{--bg:#f6f6f4;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--good:#0aac23;--goodink:#006c10;--warn:#fbb315;
+--warnink:#8a5a00;--crit:#dc3c3d;--critink:#b3261e;--code:#f1f1ee;--old:#fdeceb;--new:#e8f6ea}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;
+--goodink:#53c556;--warnink:#fbb315;--critink:#f0706f;--code:#222;--old:#3a1f1f;--new:#18331c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 64px}h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:36px 0 12px}h3{font-size:15px;margin:0 0 8px}.sub{color:var(--ink2);margin:0}
+.card{background:var(--surface);border:1px solid var(--grid);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}.tiles .card{margin:0}
+.tile b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2}.tile span{color:var(--ink2);font-size:13px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--ink2);font-size:12.5px;text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid)}
+td{padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}tr:last-child td{border-bottom:0}td.num,th.num{text-align:right}
+code,pre{font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{margin:0;padding:8px 10px;border-radius:8px;background:var(--code);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;color:#fff;font-size:11px}
+.pass{color:var(--goodink)}.pass i{background:var(--good)}.edge{color:var(--warnink)}.edge i{background:var(--warn);color:#0b0b0b}
+.fail{color:var(--critink)}.fail i{background:var(--crit)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.pair div>span,.lab{font-size:12px;color:var(--ink2);display:block;margin:6px 0 3px}
+.o pre{background:var(--old)}.n pre{background:var(--new)}@media (max-width:640px){.pair{grid-template-columns:1fr}}
+.bar{height:10px;border-radius:5px;background:var(--crit);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;background:var(--good)}
+footer{margin-top:40px;color:var(--ink2);font-size:13px}.scroll{overflow-x:auto}.why{color:var(--ink2);font-size:13.5px;margin:6px 0 0}
+</style><main><h1>Three migrations, one cutover board</h1><p class='sub'>4 of 4 ready to cut over</p><h2>Services</h2><div class="card scroll"><table><tr><th>Status</th><th>Service</th><th class="num">Checked</th><th class="num">Identical</th><th>Detail</th></tr><tr><td><span class="pill pass"><i>✓</i>same</span></td><td><a href='invoice-cli/.migrate/report.html' style='color:inherit'>invoice-cli</a><br><span class='sub' style='font-size:12.5px'>Invoice CLI: JavaScript to Python</span></td><td class='num'>404 cases</td><td class='num'>100.0%</td><td>0 difference(s), 1 accepted, 0 unstable</td></tr><tr><td><span class="pill pass"><i>✓</i>same</span></td><td><a href='catalog-api/.migrate/report.html' style='color:inherit'>catalog-api</a><br><span class='sub' style='font-size:12.5px'>Catalogue API: if/else handler to route table</span></td><td class='num'>332 cases</td><td class='num'>100.0%</td><td>0 difference(s), 0 accepted, 0 unstable</td></tr><tr><td><span class="pill pass"><i>✓</i>same</span></td><td><a href='shipping-lib/.migrate/report.html' style='color:inherit'>shipping-lib</a><br><span class='sub' style='font-size:12.5px'>Shipping quotes: branches to a rate table</span></td><td class='num'>1,503 cases</td><td class='num'>100.0%</td><td>0 difference(s), 0 accepted, 0 unstable</td></tr><tr><td><span class="pill pass"><i>✓</i>same</span></td><td>environment</td><td class='num'>7 variables</td><td class='num'></td><td>all present</td></tr></table></div><footer>Made with Migrate-Anything. Environment variables are compared by value and never shown.</footer></main></html>

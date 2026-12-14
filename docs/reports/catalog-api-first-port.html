@@ -1,0 +1,81 @@
+<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Catalogue API: if/else handler to route table (first port) · migration report</title><style>
+:root{--bg:#f6f6f4;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--good:#0aac23;--goodink:#006c10;--warn:#fbb315;
+--warnink:#8a5a00;--crit:#dc3c3d;--critink:#b3261e;--code:#f1f1ee;--old:#fdeceb;--new:#e8f6ea}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;
+--goodink:#53c556;--warnink:#fbb315;--critink:#f0706f;--code:#222;--old:#3a1f1f;--new:#18331c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 64px}h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:36px 0 12px}h3{font-size:15px;margin:0 0 8px}.sub{color:var(--ink2);margin:0}
+.card{background:var(--surface);border:1px solid var(--grid);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}.tiles .card{margin:0}
+.tile b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2}.tile span{color:var(--ink2);font-size:13px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--ink2);font-size:12.5px;text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid)}
+td{padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}tr:last-child td{border-bottom:0}td.num,th.num{text-align:right}
+code,pre{font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{margin:0;padding:8px 10px;border-radius:8px;background:var(--code);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;color:#fff;font-size:11px}
+.pass{color:var(--goodink)}.pass i{background:var(--good)}.edge{color:var(--warnink)}.edge i{background:var(--warn);color:#0b0b0b}
+.fail{color:var(--critink)}.fail i{background:var(--crit)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.pair div>span,.lab{font-size:12px;color:var(--ink2);display:block;margin:6px 0 3px}
+.o pre{background:var(--old)}.n pre{background:var(--new)}@media (max-width:640px){.pair{grid-template-columns:1fr}}
+.bar{height:10px;border-radius:5px;background:var(--crit);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;background:var(--good)}
+footer{margin-top:40px;color:var(--ink2);font-size:13px}.scroll{overflow-x:auto}.why{color:var(--ink2);font-size:13.5px;margin:6px 0 0}
+</style><main><h1>Catalogue API: if/else handler to route table (first port)</h1><p class='sub'>363 differences to resolve · seed 7 · the old implementation's recorded behaviour, replayed against the new one</p><div class="tiles"><div class="card tile"><b>72.7%</b><span>of compared outputs identical</span></div><div class="card tile"><b>332</b><span>cases replayed</span></div><div class="card tile"><b>363</b><span>differences</span></div><div class="card tile"><b>0</b><span>accepted changes</span></div><div class="card tile"><b>0</b><span>unstable outputs skipped</span></div></div><div class="bar" role="img" aria-label="72.7% identical"><i style="width:72.67%"></i></div><h2>Probes</h2><div class="card scroll"><table><tr><th>Status</th><th>Probe</th><th class="num">Cases</th><th class="num">Differences</th><th class="num">Accepted</th></tr><tr><td><span class="pill fail"><i>✕</i>different</span></td><td><code>health</code></td><td class='num'>1</td><td class='num'>1</td><td class='num'>0</td></tr><tr><td><span class="pill fail"><i>✕</i>different</span></td><td><code>list</code></td><td class='num'>1</td><td class='num'>1</td><td class='num'>0</td></tr><tr><td><span class="pill fail"><i>✕</i>different</span></td><td><code>list-trailing-slash</code></td><td class='num'>1</td><td class='num'>3</td><td class='num'>0</td></tr><tr><td><span class="pill fail"><i>✕</i>different</span></td><td><code>one-item</code></td><td class='num'>1</td><td class='num'>1</td><td class='num'>0</td></tr><tr><td><span class="pill pass"><i>✓</i>same</span></td><td><code>unknown-path</code></td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td></tr><tr><td><span class="pill fail"><i>✕</i>different</span></td><td><code>post-is-refused</code></td><td class='num'>1</td><td class='num'>4</td><td class='num'>0</td></tr><tr><td><span class="pill fail"><i>✕</i>different</span></td><td><code>price-default-rate</code></td><td class='num'>1</td><td class='num'>1</td><td class='num'>0</td></tr><tr><td><span class="pill fail"><i>✕</i>different</span></td><td><code>price-missing-amount</code></td><td class='num'>1</td><td class='num'>1</td><td class='num'>0</td></tr><tr><td><span class="pill fail"><i>✕</i>different</span></td><td><code>any-item-id</code></td><td class='num'>12</td><td class='num'>24</td><td class='num'>0</td></tr><tr><td><span class="pill fail"><i>✕</i>different</span></td><td><code>any-limit</code></td><td class='num'>12</td><td class='num'>21</td><td class='num'>0</td></tr><tr><td><span class="pill fail"><i>✕</i>different</span></td><td><code>any-price</code></td><td class='num'>300</td><td class='num'>306</td><td class='num'>0</td></tr></table></div><h2>Differences</h2><div class="card"><h3><code>health</code> · 1 difference(s) in 1 case(s)</h3><span class='lab'>Input</span><pre>{
+ &quot;path&quot;: &quot;/health&quot;
+}</pre><div class="pair"><div class="o"><span>old · <code>body</code></span><pre>ok
+</pre></div><div class="n"><span>new · <code>body</code></span><pre>ok</pre></div></div></div><div class="card"><h3><code>list</code> · 1 difference(s) in 1 case(s)</h3><span class='lab'>Input</span><pre>{
+ &quot;path&quot;: &quot;/items&quot;
+}</pre><div class="pair"><div class="o"><span>old · <code>header:content-type</code></span><pre>application/json</pre></div><div class="n"><span>new · <code>header:content-type</code></span><pre>application/json; charset=utf-8</pre></div></div></div><div class="card"><h3><code>list-trailing-slash</code> · 3 difference(s) in 1 case(s)</h3><span class='lab'>Input</span><pre>{
+ &quot;path&quot;: &quot;/items/&quot;
+}</pre><div class="pair"><div class="o"><span>old · <code>body</code></span><pre>{&quot;items&quot;: [{&quot;id&quot;: 1, &quot;name&quot;: &quot;Lamp&quot;, &quot;price&quot;: 24.5}, {&quot;id&quot;: 2, &quot;name&quot;: &quot;Desk&quot;, &quot;price&quot;: 180.0}, {&quot;id&quot;: 3, &quot;name&quot;: &quot;Chair&quot;, &quot;price&quot;: 75.25}, {&quot;id&quot;: 4, &quot;name&quot;: &quot;Shelf&quot;, &quot;price&quot;: 49.99}, {&quot;id&quot;: 5, &quot;name&quot;: &quot;Rug&quot;, &quot;price&quot;: 120.0}], &quot;count&quot;: 5}</pre></div><div class="n"><span>new · <code>body</code></span><pre>Not Found
+</pre></div></div><span class='lab'>Input</span><pre>{
+ &quot;path&quot;: &quot;/items/&quot;
+}</pre><div class="pair"><div class="o"><span>old · <code>header:content-type</code></span><pre>application/json</pre></div><div class="n"><span>new · <code>header:content-type</code></span><pre>text/plain</pre></div></div><span class='lab'>Input</span><pre>{
+ &quot;path&quot;: &quot;/items/&quot;
+}</pre><div class="pair"><div class="o"><span>old · <code>status</code></span><pre>200</pre></div><div class="n"><span>new · <code>status</code></span><pre>404</pre></div></div></div><div class="card"><h3><code>one-item</code> · 1 difference(s) in 1 case(s)</h3><span class='lab'>Input</span><pre>{
+ &quot;path&quot;: &quot;/items/3&quot;
+}</pre><div class="pair"><div class="o"><span>old · <code>header:content-type</code></span><pre>application/json</pre></div><div class="n"><span>new · <code>header:content-type</code></span><pre>application/json; charset=utf-8</pre></div></div></div><div class="card"><h3><code>post-is-refused</code> · 4 difference(s) in 1 case(s)</h3><span class='lab'>Input</span><pre>{
+ &quot;method&quot;: &quot;POST&quot;,
+ &quot;path&quot;: &quot;/items&quot;,
+ &quot;body&quot;: {
+  &quot;name&quot;: &quot;Sofa&quot;
+ }
+}</pre><div class="pair"><div class="o"><span>old · <code>body</code></span><pre>Method Not Allowed
+</pre></div><div class="n"><span>new · <code>body</code></span><pre>&lt;!DOCTYPE HTML&gt;
+&lt;html lang=&quot;en&quot;&gt;
+    &lt;head&gt;
+        &lt;meta charset=&quot;utf-8&quot;&gt;
+        &lt;title&gt;Error response&lt;/title&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+        &lt;h1&gt;Error response&lt;/h1&gt;
+        &lt;p&gt;Error code: 501&lt;/p&gt;
+        &lt;p&gt;Message: Unsupported method (&#x27;POST&#x27;).&lt;/p&gt;
+        &lt;p&gt;Error code explanation: 501 - Server does not support this operation.&lt;/p&gt;
+    &lt;/body&gt;
+&lt;/html&gt;
+</pre></div></div><span class='lab'>Input</span><pre>{
+ &quot;method&quot;: &quot;POST&quot;,
+ &quot;path&quot;: &quot;/items&quot;,
+ &quot;body&quot;: {
+  &quot;name&quot;: &quot;Sofa&quot;
+ }
+}</pre><div class="pair"><div class="o"><span>old · <code>header:allow</code></span><pre>GET</pre></div><div class="n"><span>new · <code>header:allow</code></span><pre>(nothing)</pre></div></div><span class='lab'>Input</span><pre>{
+ &quot;method&quot;: &quot;POST&quot;,
+ &quot;path&quot;: &quot;/items&quot;,
+ &quot;body&quot;: {
+  &quot;name&quot;: &quot;Sofa&quot;
+ }
+}</pre><div class="pair"><div class="o"><span>old · <code>header:content-type</code></span><pre>text/plain</pre></div><div class="n"><span>new · <code>header:content-type</code></span><pre>text/html;charset=utf-8</pre></div></div><p class='why'>and 1 more</p></div><div class="card"><h3><code>price-default-rate</code> · 1 difference(s) in 1 case(s)</h3><span class='lab'>Input</span><pre>{
+ &quot;path&quot;: &quot;/price?amount=100&quot;
+}</pre><div class="pair"><div class="o"><span>old · <code>header:content-type</code></span><pre>application/json</pre></div><div class="n"><span>new · <code>header:content-type</code></span><pre>application/json; charset=utf-8</pre></div></div></div><div class="card"><h3><code>price-missing-amount</code> · 1 difference(s) in 1 case(s)</h3><span class='lab'>Input</span><pre>{
+ &quot;path&quot;: &quot;/price&quot;
+}</pre><div class="pair"><div class="o"><span>old · <code>header:content-type</code></span><pre>application/json</pre></div><div class="n"><span>new · <code>header:content-type</code></span><pre>application/json; charset=utf-8</pre></div></div></div><div class="card"><h3><code>any-item-id</code> · 24 difference(s) in 12 case(s)</h3><span class='lab'>Smallest input that still differs</span><pre>{
+ &quot;path&quot;: &quot;/items/1&quot;
+}</pre><div class="pair"><div class="o"><span>old · <code>header:content-type</code></span><pre>application/json</pre></div><div class="n"><span>new · <code>header:content-type</code></span><pre>application/json; charset=utf-8</pre></div></div><p class='why'>24 differing outputs across fields: body, header:content-type, status</p></div><div class="card"><h3><code>any-limit</code> · 21 difference(s) in 12 case(s)</h3><span class='lab'>Smallest input that still differs</span><pre>{
+ &quot;path&quot;: &quot;/items?limit=0&quot;
+}</pre><div class="pair"><div class="o"><span>old · <code>body</code></span><pre>{&quot;items&quot;: [], &quot;count&quot;: 0}</pre></div><div class="n"><span>new · <code>body</code></span><pre>{&quot;count&quot;: 5, &quot;items&quot;: [{&quot;id&quot;: 1, &quot;name&quot;: &quot;Lamp&quot;, &quot;price&quot;: 24.5}, {&quot;id&quot;: 2, &quot;name&quot;: &quot;Desk&quot;, &quot;price&quot;: 180.0}, {&quot;id&quot;: 3, &quot;name&quot;: &quot;Chair&quot;, &quot;price&quot;: 75.25}, {&quot;id&quot;: 4, &quot;name&quot;: &quot;Shelf&quot;, &quot;price&quot;: 49.99}, {&quot;id&quot;: 5, &quot;name&quot;: &quot;Rug&quot;, &quot;price&quot;: 120.0}]}</pre></div></div><p class='why'>21 differing outputs across fields: body, header:content-type, status</p></div><div class="card"><h3><code>any-price</code> · 306 difference(s) in 300 case(s)</h3><span class='lab'>Smallest input that still differs</span><pre>{
+ &quot;path&quot;: &quot;/price?amount=0.0&amp;rate=20&quot;
+}</pre><div class="pair"><div class="o"><span>old · <code>header:content-type</code></span><pre>application/json</pre></div><div class="n"><span>new · <code>header:content-type</code></span><pre>application/json; charset=utf-8</pre></div></div><p class='why'>306 differing outputs across fields: body, header:content-type</p></div><footer>Made with Migrate-Anything. The baseline was recorded from the old implementation; every case was run again on the new one and compared field by field.</footer></main></html>

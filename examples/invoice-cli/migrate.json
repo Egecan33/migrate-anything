@@ -1,0 +1,33 @@
+{
+  "title": "Invoice CLI: JavaScript to Python",
+  "seed": 7,
+  "old": {"command": ["node", "old/invoice.js"]},
+  "new": {"command": ["python3", "new/invoice.py"]},
+  "probes": [
+    {"name": "plain", "stdin": "Widget,2,3.50\nGadget,1,10\n"},
+    {"name": "top-two", "args": ["--top", "2", "--currency", "EUR "], "stdin": "a,1,1\nb,2,2\nc,3,3\n"},
+    {"name": "nothing-to-bill", "stdin": "\n\n"},
+    {"name": "summary-file", "args": ["--summary"], "stdin": "a,9,1\nb,10,1\nc,100,1\n"},
+    {
+      "name": "any-three-lines",
+      "args": ["--top", "${top}"],
+      "stdin": "${n1},${q1},${p1}\n${n2},${q2},${p2}\n${n3},${q3},${p3}\n",
+      "fuzz": {
+        "top": {"int": [0, 4]},
+        "n1": {"text": {"max": 16, "alphabet": "unicode"}},
+        "n2": {"text": {"max": 16, "alphabet": "letters"}},
+        "n3": {"text": {"max": 8, "alphabet": "ascii"}},
+        "q1": {"choice": ["1", "2", "10", "3 units", "abc", "", "-2", "007", "2.9", " 4"]},
+        "q2": {"int": [-3, 40]},
+        "q3": {"int": [0, 12]},
+        "p1": {"float": [0, 500]},
+        "p2": {"float": [0, 50]},
+        "p3": {"choice": ["1", "0.5", "1e2", ".5", "$3", "2,5", "0.125", "abc"]}
+      },
+      "cases": 400
+    }
+  ],
+  "accept": [
+    {"probe": "summary-file", "field": "file:summary.txt", "reason": "quantities now sort as numbers; the old tool sorted them as text (10 before 9)"}
+  ]
+}

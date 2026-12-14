@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "migrate-anything-harness"
+version = "0.1.0"
+description = "Migrate anything. Prove nothing broke. Record what the old code does, replay it against the new code, and fail the build on any difference."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Egecan Aktan" }]
+keywords = ["migration", "refactoring", "differential-testing", "characterization-tests", "golden-master", "fuzzing", "ai-agents", "legacy-code"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Egecan33/migrate-anything"
+
+[project.scripts]
+mga = "migrate_harness.cli:main"
+migrate-anything = "migrate_harness.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+migrate_harness = ["templates/*", "templates/*/*", "skill/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

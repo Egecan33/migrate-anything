@@ -1,0 +1,36 @@
+{
+  "title": "Catalogue API: if/else handler to route table",
+  "seed": 7,
+  "old": {"serve": ["python3", "old/server.py", "${port}"]},
+  "new": {"serve": ["python3", "new/server.py", "${port}"]},
+  "headers": ["Content-Type", "Allow"],
+  "compare": {"body": "json"},
+  "probes": [
+    {"name": "health", "path": "/health"},
+    {"name": "list", "path": "/items"},
+    {"name": "list-trailing-slash", "path": "/items/"},
+    {"name": "one-item", "path": "/items/3"},
+    {"name": "unknown-path", "path": "/nope"},
+    {"name": "post-is-refused", "method": "POST", "path": "/items", "body": {"name": "Sofa"}},
+    {"name": "price-default-rate", "path": "/price?amount=100"},
+    {"name": "price-missing-amount", "path": "/price"},
+    {
+      "name": "any-item-id",
+      "path": "/items/${id}",
+      "fuzz": {"id": {"choice": ["1", "5", "6", "0", "007", "-1", "abc", "2x", "1.0", "", "3/", "999999999999"]}},
+      "cases": 12
+    },
+    {
+      "name": "any-limit",
+      "path": "/items?limit=${limit}",
+      "fuzz": {"limit": {"choice": ["0", "1", "3", "5", "10", "99", "-1", "-5", "abc", "", "2.5", "007"]}},
+      "cases": 12
+    },
+    {
+      "name": "any-price",
+      "path": "/price?amount=${amount}&rate=${rate}",
+      "fuzz": {"amount": {"float": [0, 1000]}, "rate": {"choice": [20, 0, 8, 18.5, 1, 10, 7.5, 100]}},
+      "cases": 300
+    }
+  ]
+}

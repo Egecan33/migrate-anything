@@ -1,0 +1,126 @@
+{
+ "title": "Catalogue API: if/else handler to route table",
+ "seed": 7,
+ "totals": {
+  "cases": 332,
+  "fields": 1328,
+  "same": 1328,
+  "different": 0,
+  "accepted": 0,
+  "unstable": 0,
+  "stale": 0,
+  "parity": 1.0
+ },
+ "probes": [
+  {
+   "probe": "health",
+   "cases": 1,
+   "fields": 4,
+   "same": 4,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "list",
+   "cases": 1,
+   "fields": 4,
+   "same": 4,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "list-trailing-slash",
+   "cases": 1,
+   "fields": 4,
+   "same": 4,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "one-item",
+   "cases": 1,
+   "fields": 4,
+   "same": 4,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "unknown-path",
+   "cases": 1,
+   "fields": 4,
+   "same": 4,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "post-is-refused",
+   "cases": 1,
+   "fields": 4,
+   "same": 4,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "price-default-rate",
+   "cases": 1,
+   "fields": 4,
+   "same": 4,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "price-missing-amount",
+   "cases": 1,
+   "fields": 4,
+   "same": 4,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "any-item-id",
+   "cases": 12,
+   "fields": 48,
+   "same": 48,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "any-limit",
+   "cases": 12,
+   "fields": 48,
+   "same": 48,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "any-price",
+   "cases": 300,
+   "fields": 1200,
+   "same": 1200,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  }
+ ]
+}

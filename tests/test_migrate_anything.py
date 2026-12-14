@@ -1,0 +1,329 @@
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from migrate_harness import core, envcheck, gen, targets
+from migrate_harness.cli import main
+
+ROOT = Path(__file__).resolve().parent.parent
+EXAMPLES = ROOT / "examples"
+FIRST = {
+    "invoice-cli": {"command": ["python3", "first_port/invoice.py"]},
+    "catalog-api": {"serve": ["python3", "first_port/server.py", "${port}"]},
+    "shipping-lib": {"python": "shipping:quote", "path": "first_port"},
+}
+needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+
+
+def project(tmp_path, cfg, files=None):
+    for name, text in (files or {}).items():
+        p = tmp_path / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+    (tmp_path / "migrate.json").write_text(json.dumps(cfg))
+    return tmp_path
+
+
+def example(tmp_path, name):
+    dest = tmp_path / name
+    shutil.copytree(EXAMPLES / name, dest, ignore=shutil.ignore_patterns(".migrate", "__pycache__"))
+    return dest
+
+
+def run(d):
+    cfg = core.load(d)
+    base = core.record(cfg)
+    core.save_baseline(cfg, base)
+    return cfg, base
+
+
+# ---- generators ---------------------------------------------------------------
+
+
+def test_cases_repeat_for_a_seed_and_change_with_it():
+    fuzz = {"n": {"int": [0, 1000]}, "s": {"text": {"max": 8}}}
+    assert gen.cases(fuzz, 50, "a") == gen.cases(fuzz, 50, "a")
+    assert gen.cases(fuzz, 50, "a") != gen.cases(fuzz, 50, "b")
+
+
+def test_edge_values_come_first():
+    first = [c["n"] for c in gen.cases({"n": {"int": [-5, 5]}}, 6, 1)]
+    assert {-5, 0, 5} <= set(first)
+
+
+def test_every_generator_stays_inside_its_spec():
+    fuzz = {"i": {"int": [3, 9]}, "f": {"float": [0, 2]}, "c": {"choice": ["a", "b"]}, "b": {"bool": True},
+            "t": {"text": {"max": 5, "alphabet": "digits"}}, "l": {"list": {"of": {"int": [0, 1]}, "max": 3}},
+            "d": {"date": ["2024-01-01", "2024-12-31"]}}
+    for c in gen.cases(fuzz, 300, 4):
+        assert 3 <= c["i"] <= 9 and 0 <= c["f"] <= 2 and c["c"] in "ab" and isinstance(c["b"], bool)
+        assert len(c["t"]) <= 5 and (c["t"] == "" or c["t"].isdigit())
+        assert len(c["l"]) <= 3 and "2024-01-01" <= c["d"] <= "2024-12-31"
+
+
+def test_a_bad_spec_is_refused():
+    with pytest.raises(gen.SpecError):
+        gen.check({"integer": [0, 1]})
+
+
+def test_fill_keeps_the_type_of_a_lone_placeholder():
+    assert gen.fill({"call": ["${n}", "x${n}"]}, {"n": 7}) == {"call": [7, "x7"]}
+
+
+def test_simpler_values_are_simpler():
+    assert 0 in gen.simpler({"int": [-10, 10]}, 9)
+    assert all(len(s) < 4 or s != "abcd" for s in gen.simpler({"text": {"max": 9}}, "abcd"))
+
+
+# ---- comparing ----------------------------------------------------------------
+
+
+def test_compare_modes():
+    assert core.same('{"a": 1, "b": 2}', '{"b": 2, "a": 1}', "json")
+    assert not core.same('{"a": 1}', '{"a": 2}', "json")
+    assert core.same('{"a": 1.0}', '{"a": 1.0000001}', "json", 1e-6)
+    assert core.same("b\na", "a\nb", "unordered") and not core.same("b\na", "a\nb", "exact")
+    assert core.same("x  \ny\n", "x\ny", "trimmed")
+    assert core.same("anything", "else", "ignore")
+    assert not core.same("1", 1, "exact")
+
+
+def test_masks_replace_what_changes_between_runs():
+    text = core.mask("at 2026-12-14T10:22:31.123Z id 3f2b8c1e-1a2b-4c3d-8e9f-0123456789ab took 12 ms", ["timestamps", "uuids", "durations"])
+    assert text == "at <TIME> id <UUID> took <DURATION>"
+
+
+# ---- the shipped examples -------------------------------------------------------
+
+
+@pytest.mark.parametrize("name", [pytest.param("invoice-cli", marks=needs_node), "catalog-api", "shipping-lib"])
+def test_the_checked_port_matches_and_the_first_port_does_not(tmp_path, name):
+    d = example(tmp_path, name)
+    cfg, base = run(d)
+    assert not base["unstable"]
+    good = core.compare(cfg, base)
+    assert good["totals"]["different"] == 0 and good["totals"]["parity"] == 1.0
+    cfg["new"] = FIRST[name]
+    bad = core.compare(cfg, base, shrink=False)
+    assert bad["totals"]["different"] > 0 and bad["totals"]["parity"] < 1.0
+
+
+def test_the_smallest_failing_input_is_small(tmp_path):
+    d = example(tmp_path, "shipping-lib")
+    cfg, base = run(d)
+    cfg["new"] = FIRST["shipping-lib"]
+    probe = next(p for p in core.compare(cfg, base)["probes"] if p["probe"] == "any-quote")
+    s = probe["smallest"]
+    assert s["old"] != s["new"]
+    assert abs(s["values"]["weight"]) <= 5 and s["values"]["zone"] in ("TR", "USA")
+    again_old = targets.run(cfg["old"], [s["input"]], d)[0]
+    again_new = targets.run(cfg["new"], [s["input"]], d)[0]
+    assert again_old[s["field"]] != again_new.get(s["field"])
+
+
+def test_a_recording_is_the_same_twice(tmp_path):
+    d = example(tmp_path, "shipping-lib")
+    cfg = core.load(d)
+    assert core.record(cfg) == core.record(cfg)
+
+
+@needs_node
+def test_an_accepted_change_is_listed_and_does_not_fail(tmp_path):
+    d = example(tmp_path, "invoice-cli")
+    cfg, base = run(d)
+    result = core.compare(cfg, base)
+    assert result["totals"]["accepted"] == 1 and result["probes"][3]["status"] == "accepted"
+    cfg["accept"] = []
+    assert core.compare(cfg, base)["totals"]["different"] == 1
+
+
+# ---- behaviour of the harness ---------------------------------------------------
+
+CLOCK = "import datetime, sys\nprint('started', datetime.datetime.now().isoformat())\nprint('sum', int(sys.argv[1]) + 1)\n"
+
+
+def test_output_that_changes_between_runs_is_found_and_a_mask_fixes_it(tmp_path):
+    cfg = {"old": {"command": [sys.executable, "tool.py"]}, "new": {"command": [sys.executable, "tool.py"]},
+           "probes": [{"name": "sum", "args": ["4"]}]}
+    d = project(tmp_path, cfg, {"tool.py": CLOCK})
+    _, base = run(d)
+    assert base["unstable"] == {"sum": {"stdout": ["timestamps"]}}
+    assert core.compare(core.load(d), base)["totals"]["unstable"] == 1
+    cfg["mask"] = ["timestamps"]
+    d = project(tmp_path, cfg)
+    loaded, base = run(d)
+    assert not base["unstable"] and "<TIME>" in base["probes"]["sum"][0]["observed"]["stdout"]
+    assert core.compare(loaded, base)["totals"]["different"] == 0
+
+
+def test_a_changed_probe_is_reported_as_stale(tmp_path):
+    cfg = {"old": {"command": [sys.executable, "-c", "print(1)"]}, "new": {"command": [sys.executable, "-c", "print(1)"]},
+           "probes": [{"name": "p", "args": ["a"]}]}
+    loaded, base = run(project(tmp_path, cfg))
+    loaded["probes"][0]["args"] = ["b"]
+    result = core.compare(loaded, base)
+    assert result["probes"][0]["status"] == "stale" and result["totals"]["stale"] == 1
+
+
+def test_files_exit_codes_and_stderr_are_observed(tmp_path):
+    tool = "import sys\nopen('out.txt','w').write(open(sys.argv[1]).read().upper())\nsys.stderr.write('warn\\n')\nsys.exit(3)\n"
+    d = project(tmp_path, {"old": {"command": [sys.executable, "tool.py"]}, "new": {"command": [sys.executable, "tool.py"]},
+                           "probes": [{"name": "p", "args": ["in.txt"], "files": {"in.txt": "abc"}}]}, {"tool.py": tool})
+    _, base = run(d)
+    assert base["probes"]["p"][0]["observed"] == {"exit": 3, "stdout": "", "stderr": "warn\n", "file:out.txt": "ABC"}
+
+
+def test_a_crash_in_the_new_function_is_a_difference_not_a_stop(tmp_path):
+    files = {"old/m.py": "def f(x):\n    return x * 2\n", "new/m.py": "import os\ndef f(x):\n    if x == 3:\n        os._exit(1)\n    return x * 2\n"}
+    d = project(tmp_path, {"old": {"python": "m:f", "path": "old"}, "new": {"python": "m:f", "path": "new"},
+                           "probes": [{"name": "p", "call": ["${x}"], "fuzz": {"x": {"choice": [1, 2, 3, 4, 5]}}, "cases": 5}]}, files)
+    cfg, base = run(d)
+    result = core.compare(cfg, base, shrink=False)
+    assert result["totals"]["different"] >= 1 and result["totals"]["cases"] == 5
+    assert all(x["values"]["x"] == 3 for x in result["probes"][0]["differences"])
+
+
+def test_config_mistakes_get_a_clear_message(tmp_path):
+    with pytest.raises(core.ConfigError, match="mga init"):
+        core.load(tmp_path)
+    for bad, word in [({"old": {"command": ["a"]}, "new": {"python": "m:f"}, "probes": [{"name": "p"}]}, "comparable"),
+                      ({"old": {"command": ["a"]}, "new": {"command": ["a"]}, "probes": [{"name": "p"}], "colour": 1}, "unknown key"),
+                      ({"old": {"command": ["a"]}, "new": {"command": ["a"]}, "probes": [{"name": "p"}, {"name": "p"}]}, "twice"),
+                      ({"old": {"command": ["a"]}, "new": {"command": ["a"]}, "probes": [{"name": "p"}], "mask": ["x"]}, "unknown mask")]:
+        with pytest.raises(core.ConfigError, match=word):
+            core.load(project(tmp_path, bad))
+
+
+# ---- platforms, secrets, several services ---------------------------------------
+
+
+def _free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def test_a_service_running_elsewhere_is_compared_through_its_url(tmp_path):
+    d = example(tmp_path, "catalog-api")
+    port = _free_port()
+    proc = subprocess.Popen([sys.executable, str(d / "old" / "server.py"), str(port)])
+    try:
+        for _ in range(100):
+            try:
+                socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+                break
+            except OSError:
+                time.sleep(0.05)
+        raw = json.loads((d / "migrate.json").read_text())
+        raw["old"] = {"url": f"http://127.0.0.1:{port}"}
+        (d / "migrate.json").write_text(json.dumps(raw))
+        cfg, base = run(d)
+        assert core.compare(cfg, base)["totals"]["different"] == 0
+        cfg["new"] = FIRST["catalog-api"]
+        assert core.compare(cfg, base, shrink=False)["totals"]["different"] > 0
+    finally:
+        proc.kill()
+
+
+def test_secret_values_never_reach_the_disk(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("MGA_TEST_TOKEN", "s3cr3t-value-42")
+    echo = [sys.executable, "-c", "import sys; print('token is', sys.argv[1])", "${env:MGA_TEST_TOKEN}"]
+    d = project(tmp_path, {"old": {"command": echo}, "new": {"command": echo}, "probes": [{"name": "p"}]})
+    assert main(["record", str(d)]) == 0 and main(["compare", str(d)]) == 0
+    written = "".join(p.read_text() for p in (d / ".migrate").iterdir()) + capsys.readouterr().out
+    assert "s3cr3t-value-42" not in written and "<SECRET:MGA_TEST_TOKEN>" in written
+    monkeypatch.delenv("MGA_TEST_TOKEN")
+    assert main(["record", str(d)]) == 2
+    assert "MGA_TEST_TOKEN is not set" in capsys.readouterr().err
+
+
+def test_env_check_names_what_is_missing_without_showing_values(tmp_path, capsys):
+    d = project(tmp_path, {"title": "t", "include": ["a"], "env": {"old": "old.env", "new": "new.env", "may_differ": ["DB"]}},
+                {"old.env": "export API_KEY='hunter2-old'\nDB=one\nSMTP=mail\nEMPTY=x\nSAME=1\n# note\n",
+                 "new.env": '{"DB": "two", "SMTP": "other", "EMPTY": "", "SAME": "1", "EXTRA": "y"}'})
+    rows = {r["name"]: r["status"] for r in envcheck.check(core.load(d))}
+    assert rows == {"API_KEY": "missing", "DB": "may_differ", "SMTP": "differs", "EMPTY": "empty", "SAME": "same", "EXTRA": "only_in_new"}
+    assert main(["env", str(d)]) == 1
+    out = capsys.readouterr().out
+    assert "API_KEY" in out and "hunter2" not in out and "mail" not in out
+
+
+def test_the_cutover_board_covers_every_service(tmp_path, capsys):
+    for name in ("catalog-api", "shipping-lib"):
+        example(tmp_path, name)
+    shutil.copytree(EXAMPLES / "env", tmp_path / "env")
+    raw = json.loads((EXAMPLES / "migrate.json").read_text())
+    raw["include"] = ["catalog-api", "shipping-lib"]
+    (tmp_path / "migrate.json").write_text(json.dumps(raw))
+    assert main(["status", str(tmp_path)]) == 1
+    assert "mga record" in capsys.readouterr().out
+    assert main(["record", str(tmp_path)]) == 0
+    assert main(["compare", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "Ready to cut over." in out and (tmp_path / ".migrate" / "report.html").exists()
+    assert main(["status", str(tmp_path)]) == 0
+    ship = json.loads((tmp_path / "shipping-lib" / "migrate.json").read_text())
+    ship["new"] = FIRST["shipping-lib"]
+    (tmp_path / "shipping-lib" / "migrate.json").write_text(json.dumps(ship))
+    assert main(["compare", str(tmp_path), "--no-shrink"]) == 1
+    assert "Not ready to cut over." in capsys.readouterr().out
+
+
+# ---- the command ----------------------------------------------------------------
+
+
+def test_the_starter_project_shows_a_difference_out_of_the_box(tmp_path, capsys):
+    d = tmp_path / "m"
+    assert main(["init", str(d)]) == 0
+    assert main(["record", str(d)]) == 0
+    assert main(["compare", str(d)]) == 1
+    out = capsys.readouterr().out
+    assert "smallest input that still differs" in out and "Migration check failed." in out
+    report = (d / ".migrate" / "report.html").read_text()
+    assert "Smallest input that still differs" in report and "<script" not in report
+
+
+def test_status_names_the_next_step_and_brief_output_stays_short(tmp_path, capsys):
+    d = tmp_path / "m"
+    main(["init", str(d)])
+    capsys.readouterr()
+    assert main(["status", str(d)]) == 1
+    assert "mga record" in capsys.readouterr().out
+    main(["record", str(d)])
+    capsys.readouterr()
+    assert main(["status", str(d)]) == 1
+    assert "mga compare" in capsys.readouterr().out
+    assert main(["compare", str(d), "--brief"]) == 1
+    brief = capsys.readouterr().out
+    assert len(brief) < 400 and brief.splitlines()[-1].startswith("FAIL")
+    assert main(["status", str(d), "--json"]) == 1
+    status = json.loads(capsys.readouterr().out)
+    assert "any-title" in status["next"] and not status["done"]
+    assert main(["compare", str(d), "--probe", "plain-title", "--brief"]) == 1  # the other probes still fail
+    assert main(["compare", str(d), "--probe", "nope"]) == 2
+
+
+def test_accept_records_the_reason_and_the_check_then_passes(tmp_path, capsys):
+    d = tmp_path / "m"
+    main(["init", str(d)])
+    main(["record", str(d)])
+    assert main(["accept", str(d), "any-title", "--field", "result", "--reason", "slugs are ASCII only from now on"]) == 0
+    assert main(["compare", str(d)]) == 0
+    out = capsys.readouterr().out
+    assert "Nothing broke." in out
+    assert json.loads((d / "migrate.json").read_text())["accept"][0]["reason"] == "slugs are ASCII only from now on"
+
+
+def test_the_skill_installs_into_a_project(tmp_path, capsys):
+    assert main(["skill", "--install", str(tmp_path)]) == 0
+    assert (tmp_path / ".claude" / "skills" / "migrate-anything" / "SKILL.md").read_text().startswith("---\nname: migrate-anything")
+    assert "mga status" in (tmp_path / "AGENTS.md").read_text()
+    main(["skill", "--install", str(tmp_path)])
+    assert (tmp_path / "AGENTS.md").read_text().count("## Migrations (migrate-anything)") == 1

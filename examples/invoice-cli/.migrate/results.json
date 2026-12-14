@@ -1,0 +1,81 @@
+{
+ "title": "Invoice CLI: JavaScript to Python",
+ "seed": 7,
+ "totals": {
+  "cases": 404,
+  "fields": 1213,
+  "same": 1212,
+  "different": 0,
+  "accepted": 1,
+  "unstable": 0,
+  "stale": 0,
+  "parity": 1.0
+ },
+ "probes": [
+  {
+   "probe": "plain",
+   "cases": 1,
+   "fields": 3,
+   "same": 3,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "top-two",
+   "cases": 1,
+   "fields": 3,
+   "same": 3,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "nothing-to-bill",
+   "cases": 1,
+   "fields": 3,
+   "same": 3,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  },
+  {
+   "probe": "summary-file",
+   "cases": 1,
+   "fields": 4,
+   "same": 3,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [
+    {
+     "case": 0,
+     "field": "file:summary.txt",
+     "values": {},
+     "input": {
+      "args": [
+       "--summary"
+      ],
+      "stdin": "a,9,1\nb,10,1\nc,100,1\n"
+     },
+     "old": "quantities: 10 100 9\n",
+     "new": "quantities: 9 10 100\n",
+     "reason": "quantities now sort as numbers; the old tool sorted them as text (10 before 9)"
+    }
+   ],
+   "status": "accepted"
+  },
+  {
+   "probe": "any-three-lines",
+   "cases": 400,
+   "fields": 1200,
+   "same": 1200,
+   "unstable": 0,
+   "differences": [],
+   "accepted": [],
+   "status": "same"
+  }
+ ]
+}

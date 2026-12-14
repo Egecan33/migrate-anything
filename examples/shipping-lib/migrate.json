@@ -1,0 +1,21 @@
+{
+  "title": "Shipping quotes: branches to a rate table",
+  "seed": 7,
+  "old": {"python": "shipping:quote", "path": "old"},
+  "new": {"python": "shipping:quote", "path": "new"},
+  "probes": [
+    {"name": "small-domestic", "call": [1.2, "TR"]},
+    {"name": "express-freight", "call": [42, "EU"], "kwargs": {"express": true}},
+    {"name": "unknown-zone", "call": [3, "MARS"]},
+    {
+      "name": "any-quote",
+      "call": ["${weight}", "${zone}", "${express}"],
+      "fuzz": {
+        "weight": {"float": [-2, 60]},
+        "zone": {"choice": ["TR", "EU", "US", "tr", " eu ", "USA", "UK", ""]},
+        "express": {"choice": [false, true, 0, 1]}
+      },
+      "cases": 1500
+    }
+  ]
+}

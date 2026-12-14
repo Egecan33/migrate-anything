@@ -1,0 +1,5 @@
+{
+  "title": "Three migrations, one cutover board",
+  "include": ["invoice-cli", "catalog-api", "shipping-lib"],
+  "env": {"old": "env/old.env", "new": "env/new.env", "ignore": ["PORT"], "may_differ": ["DATABASE_URL", "REGION"]}
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Slugs: loop to regular expression",
+  "seed": 1,
+  "old": {"python": "slug:slugify", "path": "old"},
+  "new": {"python": "slug:slugify", "path": "new"},
+  "probes": [
+    {"name": "plain-title", "call": ["Hello, World!"]},
+    {"name": "long-title", "call": ["A very long title that keeps going and going"]},
+    {
+      "name": "any-title",
+      "call": ["${title}"],
+      "fuzz": {"title": {"text": {"max": 30, "alphabet": "unicode"}}},
+      "cases": 300
+    }
+  ]
+}

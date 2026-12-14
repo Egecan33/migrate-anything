@@ -1,0 +1,4965 @@
+{
+ "probes": {
+  "any-item-id": [
+   {
+    "case": {
+     "path": "/items/1"
+    },
+    "observed": {
+     "body": "{\"id\": 1, \"name\": \"Lamp\", \"price\": 24.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "id": "1"
+    }
+   },
+   {
+    "case": {
+     "path": "/items/5"
+    },
+    "observed": {
+     "body": "{\"id\": 5, \"name\": \"Rug\", \"price\": 120.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "id": "5"
+    }
+   },
+   {
+    "case": {
+     "path": "/items/6"
+    },
+    "observed": {
+     "body": "{\"error\": \"not found\"}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 404
+    },
+    "values": {
+     "id": "6"
+    }
+   },
+   {
+    "case": {
+     "path": "/items/0"
+    },
+    "observed": {
+     "body": "{\"error\": \"not found\"}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 404
+    },
+    "values": {
+     "id": "0"
+    }
+   },
+   {
+    "case": {
+     "path": "/items/007"
+    },
+    "observed": {
+     "body": "{\"error\": \"not found\"}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 404
+    },
+    "values": {
+     "id": "007"
+    }
+   },
+   {
+    "case": {
+     "path": "/items/-1"
+    },
+    "observed": {
+     "body": "{\"error\": \"bad id\"}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 400
+    },
+    "values": {
+     "id": "-1"
+    }
+   },
+   {
+    "case": {
+     "path": "/items/abc"
+    },
+    "observed": {
+     "body": "{\"error\": \"bad id\"}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 400
+    },
+    "values": {
+     "id": "abc"
+    }
+   },
+   {
+    "case": {
+     "path": "/items/2x"
+    },
+    "observed": {
+     "body": "{\"error\": \"bad id\"}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 400
+    },
+    "values": {
+     "id": "2x"
+    }
+   },
+   {
+    "case": {
+     "path": "/items/1.0"
+    },
+    "observed": {
+     "body": "{\"error\": \"bad id\"}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 400
+    },
+    "values": {
+     "id": "1.0"
+    }
+   },
+   {
+    "case": {
+     "path": "/items/"
+    },
+    "observed": {
+     "body": "{\"items\": [{\"id\": 1, \"name\": \"Lamp\", \"price\": 24.5}, {\"id\": 2, \"name\": \"Desk\", \"price\": 180.0}, {\"id\": 3, \"name\": \"Chair\", \"price\": 75.25}, {\"id\": 4, \"name\": \"Shelf\", \"price\": 49.99}, {\"id\": 5, \"name\": \"Rug\", \"price\": 120.0}], \"count\": 5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "id": ""
+    }
+   },
+   {
+    "case": {
+     "path": "/items/3/"
+    },
+    "observed": {
+     "body": "{\"id\": 3, \"name\": \"Chair\", \"price\": 75.25}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "id": "3/"
+    }
+   },
+   {
+    "case": {
+     "path": "/items/999999999999"
+    },
+    "observed": {
+     "body": "{\"error\": \"not found\"}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 404
+    },
+    "values": {
+     "id": "999999999999"
+    }
+   }
+  ],
+  "any-limit": [
+   {
+    "case": {
+     "path": "/items?limit=0"
+    },
+    "observed": {
+     "body": "{\"items\": [], \"count\": 0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "limit": "0"
+    }
+   },
+   {
+    "case": {
+     "path": "/items?limit=1"
+    },
+    "observed": {
+     "body": "{\"items\": [{\"id\": 1, \"name\": \"Lamp\", \"price\": 24.5}], \"count\": 1}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "limit": "1"
+    }
+   },
+   {
+    "case": {
+     "path": "/items?limit=3"
+    },
+    "observed": {
+     "body": "{\"items\": [{\"id\": 1, \"name\": \"Lamp\", \"price\": 24.5}, {\"id\": 2, \"name\": \"Desk\", \"price\": 180.0}, {\"id\": 3, \"name\": \"Chair\", \"price\": 75.25}], \"count\": 3}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "limit": "3"
+    }
+   },
+   {
+    "case": {
+     "path": "/items?limit=5"
+    },
+    "observed": {
+     "body": "{\"items\": [{\"id\": 1, \"name\": \"Lamp\", \"price\": 24.5}, {\"id\": 2, \"name\": \"Desk\", \"price\": 180.0}, {\"id\": 3, \"name\": \"Chair\", \"price\": 75.25}, {\"id\": 4, \"name\": \"Shelf\", \"price\": 49.99}, {\"id\": 5, \"name\": \"Rug\", \"price\": 120.0}], \"count\": 5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "limit": "5"
+    }
+   },
+   {
+    "case": {
+     "path": "/items?limit=10"
+    },
+    "observed": {
+     "body": "{\"items\": [{\"id\": 1, \"name\": \"Lamp\", \"price\": 24.5}, {\"id\": 2, \"name\": \"Desk\", \"price\": 180.0}, {\"id\": 3, \"name\": \"Chair\", \"price\": 75.25}, {\"id\": 4, \"name\": \"Shelf\", \"price\": 49.99}, {\"id\": 5, \"name\": \"Rug\", \"price\": 120.0}], \"count\": 5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "limit": "10"
+    }
+   },
+   {
+    "case": {
+     "path": "/items?limit=99"
+    },
+    "observed": {
+     "body": "{\"items\": [{\"id\": 1, \"name\": \"Lamp\", \"price\": 24.5}, {\"id\": 2, \"name\": \"Desk\", \"price\": 180.0}, {\"id\": 3, \"name\": \"Chair\", \"price\": 75.25}, {\"id\": 4, \"name\": \"Shelf\", \"price\": 49.99}, {\"id\": 5, \"name\": \"Rug\", \"price\": 120.0}], \"count\": 5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "limit": "99"
+    }
+   },
+   {
+    "case": {
+     "path": "/items?limit=-1"
+    },
+    "observed": {
+     "body": "{\"error\": \"bad limit\"}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 400
+    },
+    "values": {
+     "limit": "-1"
+    }
+   },
+   {
+    "case": {
+     "path": "/items?limit=-5"
+    },
+    "observed": {
+     "body": "{\"error\": \"bad limit\"}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 400
+    },
+    "values": {
+     "limit": "-5"
+    }
+   },
+   {
+    "case": {
+     "path": "/items?limit=abc"
+    },
+    "observed": {
+     "body": "{\"items\": [{\"id\": 1, \"name\": \"Lamp\", \"price\": 24.5}, {\"id\": 2, \"name\": \"Desk\", \"price\": 180.0}, {\"id\": 3, \"name\": \"Chair\", \"price\": 75.25}, {\"id\": 4, \"name\": \"Shelf\", \"price\": 49.99}, {\"id\": 5, \"name\": \"Rug\", \"price\": 120.0}], \"count\": 5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "limit": "abc"
+    }
+   },
+   {
+    "case": {
+     "path": "/items?limit="
+    },
+    "observed": {
+     "body": "{\"items\": [{\"id\": 1, \"name\": \"Lamp\", \"price\": 24.5}, {\"id\": 2, \"name\": \"Desk\", \"price\": 180.0}, {\"id\": 3, \"name\": \"Chair\", \"price\": 75.25}, {\"id\": 4, \"name\": \"Shelf\", \"price\": 49.99}, {\"id\": 5, \"name\": \"Rug\", \"price\": 120.0}], \"count\": 5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "limit": ""
+    }
+   },
+   {
+    "case": {
+     "path": "/items?limit=2.5"
+    },
+    "observed": {
+     "body": "{\"items\": [{\"id\": 1, \"name\": \"Lamp\", \"price\": 24.5}, {\"id\": 2, \"name\": \"Desk\", \"price\": 180.0}, {\"id\": 3, \"name\": \"Chair\", \"price\": 75.25}, {\"id\": 4, \"name\": \"Shelf\", \"price\": 49.99}, {\"id\": 5, \"name\": \"Rug\", \"price\": 120.0}], \"count\": 5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "limit": "2.5"
+    }
+   },
+   {
+    "case": {
+     "path": "/items?limit=007"
+    },
+    "observed": {
+     "body": "{\"items\": [{\"id\": 1, \"name\": \"Lamp\", \"price\": 24.5}, {\"id\": 2, \"name\": \"Desk\", \"price\": 180.0}, {\"id\": 3, \"name\": \"Chair\", \"price\": 75.25}, {\"id\": 4, \"name\": \"Shelf\", \"price\": 49.99}, {\"id\": 5, \"name\": \"Rug\", \"price\": 120.0}], \"count\": 5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "limit": "007"
+    }
+   }
+  ],
+  "any-price": [
+   {
+    "case": {
+     "path": "/price?amount=0.0&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.0,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.5&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 0.6, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.5,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.5&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 1.8, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.5,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=2.5&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 3.0, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 2.5,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.005&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 0.01, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.005,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.005&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 1.21, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.005,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=2.675&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 3.21, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 2.675,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.1&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 0.12, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.1,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1000.0&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 1200.0, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1000.0,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1e-09&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1e-09,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.0&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.0,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.0&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.0,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.0&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.0,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.0&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.0,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.0&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.0,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.0&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.0,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.0&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.0,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=844.9671392825629&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1689.93, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 844.9671392825629,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=59.1&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 63.83, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 59.1,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.005&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 1.0, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.005,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=610.045&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 658.85, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 610.045,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=229.62925482022246&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 459.26, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 229.62925482022246,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.1&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 0.1, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.1,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=72.52056556786835&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 78.32, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 72.52056556786835,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=703.25&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 833.35, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 703.25,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=754.0&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 761.54, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 754.0,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=984.5&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 984.5, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 984.5,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=290.3632828605128&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 293.27, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 290.3632828605128,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=88.5&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 106.2, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 88.5,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=2.675&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 2.88, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 2.675,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=884.045&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 1060.85, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 884.045,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=93.5&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 100.98, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 93.5,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=415.045&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 498.05, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 415.045,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=324.16&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 348.47, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 324.16,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=547.5343662143753&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 553.01, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 547.5343662143753,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=929.6345848828083&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 1004.01, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 929.6345848828083,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=437.25&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 518.14, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 437.25,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=454.3072440059305&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 454.31, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 454.3072440059305,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1000.0&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 2000.0, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1000.0,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.5&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 0.5, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.5,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=388.892&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 420.0, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 388.892,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=261.688&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 523.38, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 261.688,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=641.97&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 641.97, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 641.97,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=220.0&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 222.2, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 220.0,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1000.0&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 1010.0, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1000.0,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=894.045&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 902.99, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 894.045,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.005&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 2.01, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.005,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=363.0&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 366.63, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 363.0,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=753.675&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 904.41, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 753.675,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=51.045&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 60.49, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 51.045,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=343.25&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 411.9, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 343.25,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=938.675&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1877.35, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 938.675,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=187.6276879088562&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 201.7, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 187.6276879088562,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=685.5274536050166&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 740.37, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 685.5274536050166,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=536.5&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 576.74, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 536.5,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1e-09&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1e-09,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.005&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 1.19, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.005,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=772.5&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 780.23, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 772.5,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=726.13&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 780.59, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 726.13,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=18.660515951519518&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 18.66, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 18.660515951519518,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=89.01736293793117&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 97.92, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 89.01736293793117,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=274.045&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 274.05, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 274.045,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=748.56&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 748.56, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 748.56,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=191.25&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 210.38, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 191.25,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=185.09&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 203.6, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 185.09,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=839.005&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 922.91, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 839.005,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=234.7124564706713&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 237.06, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 234.7124564706713,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=500.9188886031878&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 500.92, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 500.9188886031878,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=147.3&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 162.03, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 147.3,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=476.675&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 476.68, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 476.675,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=229.045&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 271.42, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 229.045,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=471.125&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 471.12, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 471.125,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=245.6&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 270.16, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 245.6,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=541.6814549817674&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 641.89, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 541.6814549817674,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=212.005&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 251.23, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 212.005,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=2.675&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 2.7, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 2.675,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=134.57717664923496&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 159.47, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 134.57717664923496,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=747.675&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1495.35, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 747.675,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=66.125&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 79.35, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 66.125,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.1&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 0.11, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.1,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=644.675&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 709.14, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 644.675,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=718.4284331393062&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 718.43, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 718.4284331393062,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=569.0&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 674.26, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 569.0,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=508.0&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 601.98, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 508.0,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=151.125&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 166.24, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 151.125,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=281.02505797973066&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 333.01, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 281.02505797973066,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=591.1&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 591.1, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 591.1,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=30.005&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 32.41, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 30.005,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=279.5&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 331.21, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 279.5,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=147.989&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 147.99, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 147.989,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=247.43266017881905&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 267.23, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 247.43266017881905,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=292.25&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 321.48, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 292.25,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=763.675&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 771.31, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 763.675,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1000.0&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 1075.0, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1000.0,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=275.54930669715174&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 278.3, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 275.54930669715174,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.005&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 1.02, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.005,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=893.4&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 964.87, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 893.4,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=746.005&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1492.01, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 746.005,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=971.1&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 1043.93, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 971.1,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=273.43462397345286&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 273.43, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 273.43462397345286,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=456.424&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 547.71, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 456.424,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=62.891&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 74.53, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 62.891,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=763.045&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 839.35, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 763.045,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=874.83&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1749.66, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 874.83,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=708.5&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 715.59, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 708.5,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=322.005&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 347.77, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 322.005,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=864.007&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 933.13, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 864.007,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=419.20290330021317&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 838.41, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 419.20290330021317,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=737.675&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 793.0, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 737.675,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=915.0&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1830.0, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 915.0,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=791.5&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 937.93, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 791.5,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.1&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 0.11, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.1,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=199.68625035567166&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 219.65, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 199.68625035567166,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=616.3&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 665.6, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 616.3,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=2.5&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 2.5, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 2.5,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=945.9850187658092&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1891.97, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 945.9850187658092,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=200.0&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 215.0, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 200.0,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=2.5&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 2.7, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 2.5,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1e-09&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1e-09,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=127.0&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 136.53, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 127.0,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=616.7&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 662.95, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 616.7,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.5&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 1.78, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.5,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=233.95673008556295&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 257.35, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 233.95673008556295,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.5&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1.0, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.5,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1e-09&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1e-09,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=539.4908202751116&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 579.95, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 539.4908202751116,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=433.158&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 513.29, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 433.158,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=354.0&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 357.54, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 354.0,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=187.0&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 224.4, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 187.0,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.5&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 1.5, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.5,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=847.6761509066075&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 915.49, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 847.6761509066075,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1e-09&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1e-09,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=549.9&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 659.88, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 549.9,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=777.0&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 777.0, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 777.0,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=924.8731790223853&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1849.75, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 924.8731790223853,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=819.045&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 970.57, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 819.045,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=757.7524472516385&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 757.75, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 757.7524472516385,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=723.99&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1447.98, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 723.99,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=2.5&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 2.75, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 2.5,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=865.1743142184074&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1730.35, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 865.1743142184074,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=168.509&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 202.21, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 168.509,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1e-09&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1e-09,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=517.5&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 569.25, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 517.5,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=868.8482855640732&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 934.01, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 868.8482855640732,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=556.045&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 597.75, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 556.045,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1000.0&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 1000.0, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1000.0,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=149.045&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 149.04, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 149.045,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=431.7818184140121&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 518.14, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 431.7818184140121,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=685.7319908472163&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 692.59, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 685.7319908472163,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=417.675&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 451.09, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 417.675,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=565.66&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1131.32, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 565.66,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=988.583&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 1186.3, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 988.583,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=299.005&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 322.93, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 299.005,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=673.74&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 808.49, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 673.74,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=733.5&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 740.84, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 733.5,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=238.125&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 285.75, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 238.125,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=485.0&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 574.73, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 485.0,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.5&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 1.65, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.5,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.005&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 0.01, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.005,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=476.09&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 511.8, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 476.09,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=394.005&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 425.53, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 394.005,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=722.125&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 729.35, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 722.125,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=798.6&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1597.2, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 798.6,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=502.125&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 602.55, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 502.125,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=285.005&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 570.01, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 285.005,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=253.063&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 303.68, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 253.063,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=92.86478779247619&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 185.73, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 92.86478779247619,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=685.25&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 822.3, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 685.25,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=898.675&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 1078.41, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 898.675,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=418.005&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 501.61, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 418.005,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=522.25&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 527.47, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 522.25,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=2.5&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 5.0, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 2.5,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=856.76&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 921.02, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 856.76,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=804.125&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 868.46, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 804.125,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=74.1&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 80.03, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 74.1,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=944.045&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 1132.85, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 944.045,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=676.7365371082777&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 730.88, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 676.7365371082777,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=300.629&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 324.68, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 300.629,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=236.91083059037697&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 236.91, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 236.91083059037697,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=685.5&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 754.05, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 685.5,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=43.26688521793975&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 47.59, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 43.26688521793975,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=397.16&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 470.63, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 397.16,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.005&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 0.01, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.005,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=870.0&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 939.6, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 870.0,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=590.7&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1181.4, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 590.7,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=234.25&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 236.59, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 234.25,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1000.0&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 1100.0, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1000.0,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=2.675&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 5.35, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 2.675,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=198.0&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 199.98, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 198.0,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=821.005&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 829.22, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 821.005,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=973.0&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 1153.01, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 973.0,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=430.285&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 462.56, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 430.285,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=796.399466321524&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 876.04, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 796.399466321524,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=548.125&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 657.75, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 548.125,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=915.5&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 984.16, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 915.5,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=885.9100589475684&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1771.82, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 885.9100589475684,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=490.912&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 490.91, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 490.912,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=376.92660132817014&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 405.2, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 376.92660132817014,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=899.4020933790774&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 966.86, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 899.4020933790774,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=909.1981252572275&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 977.39, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 909.1981252572275,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=977.7271225537148&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 1075.5, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 977.7271225537148,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=607.675&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 668.44, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 607.675,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=310.233&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 335.05, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 310.233,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=393.07&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 393.07, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 393.07,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=349.436&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 352.93, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 349.436,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=347.531&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 417.04, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 347.531,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=525.045&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1050.09, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 525.045,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=454.3304398255392&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 538.38, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 454.3304398255392,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=649.0&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 769.07, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 649.0,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=880.1861279410822&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 1043.02, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 880.1861279410822,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=631.1378253648764&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 747.9, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 631.1378253648764,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=320.27711539726647&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 345.9, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 320.27711539726647,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=339.4&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 364.85, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 339.4,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=710.005&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 766.81, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 710.005,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=991.25&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 1174.63, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 991.25,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=2.5&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 2.69, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 2.5,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=826.005&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 991.21, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 826.005,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=470.35&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 505.63, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 470.35,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1000.0&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 1185.0, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1000.0,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=682.7&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 682.7, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 682.7,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=789.462&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 852.62, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 789.462,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=2.675&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 2.89, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 2.675,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=137.2628085214156&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 148.24, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 137.2628085214156,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=589.59&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 648.55, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 589.59,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=799.25&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 799.25, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 799.25,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=476.163&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 571.4, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 476.163,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.005&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 1.09, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.005,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.1&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 0.2, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.1,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=165.45&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 178.69, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 165.45,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.005&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 1.11, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.005,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=985.3731578048515&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 1182.45, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 985.3731578048515,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=833.25&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 987.4, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 833.25,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=133.19742589772153&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 266.39, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 133.19742589772153,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=571.0&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 571.0, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 571.0,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.5&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 1.52, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.5,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=865.7962525345632&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 865.8, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 865.7962525345632,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=834.7575828705375&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 918.23, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 834.7575828705375,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=442.173&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 446.59, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 442.173,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=575.3918503583609&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 681.84, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 575.3918503583609,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=106.52270350396064&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 115.04, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 106.52270350396064,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=426.6612232418526&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 430.93, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 426.6612232418526,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.5&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 1.62, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.5,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=605.4&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 726.48, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 605.4,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=661.2090490666287&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 667.82, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 661.2090490666287,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=353.847&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 353.85, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 353.847,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=196.1779429998849&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 232.47, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 196.1779429998849,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=691.2957710528938&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 829.55, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 691.2957710528938,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=106.93967057597608&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 106.94, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 106.93967057597608,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=182.12792477667793&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 215.82, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 182.12792477667793,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=609.045&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 615.14, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 609.045,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=700.0&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 700.0, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 700.0,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=494.4569888427114&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 499.4, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 494.4569888427114,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1000.0&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 1080.0, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1000.0,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=54.005&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 64.81, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 54.005,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=938.5504835673077&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 1013.63, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 938.5504835673077,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=807.3&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 807.3, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 807.3,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=34.7&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 41.64, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 34.7,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=603.3455716029182&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 663.68, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 603.3455716029182,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=208.0&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 228.8, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 208.0,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=667.125&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 717.16, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 667.125,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=0.005&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 0.01, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 0.005,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=168.0189853726155&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 180.62, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 168.0189853726155,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1.5&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 1.61, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1.5,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=452.31551211276087&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 535.99, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 452.31551211276087,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=809.29&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 817.38, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 809.29,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=426.877&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 461.03, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 426.877,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=2.675&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 2.94, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 2.675,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=296.692&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 318.94, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 296.692,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=454.2&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 488.26, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 454.2,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=494.567&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 494.57, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 494.567,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=964.0&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 1041.12, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 964.0,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=156.292&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 157.85, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 156.292,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=790.0&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 853.2, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 790.0,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=641.125&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 689.21, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 641.125,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=653.5411060427213&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 705.82, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 653.5411060427213,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=876.5281486215761&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 1051.83, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 876.5281486215761,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=530.5&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 572.94, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 530.5,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=495.25&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 594.3, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 495.25,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=577.5&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 693.0, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 577.5,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=895.5&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 967.14, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 895.5,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=611.5&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1223.0, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 611.5,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=574.005&rate=18.5"
+    },
+    "observed": {
+     "body": "{\"total\": 680.2, \"rate\": 18.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 574.005,
+     "rate": 18.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=822.5085693649975&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 822.51, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 822.5085693649975,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=191.045&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 229.25, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 191.045,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=108.98632622277104&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 119.88, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 108.98632622277104,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=514.6&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1029.2, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 514.6,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=398.045&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 398.05, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 398.045,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=434.7&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 439.05, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 434.7,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=840.072&rate=20"
+    },
+    "observed": {
+     "body": "{\"total\": 1008.09, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 840.072,
+     "rate": 20
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=888.0&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 959.04, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 888.0,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=528.25&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1056.5, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 528.25,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=1e-09&rate=0"
+    },
+    "observed": {
+     "body": "{\"total\": 0.0, \"rate\": 0.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 1e-09,
+     "rate": 0
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=478.125&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 516.38, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 478.125,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=268.1&rate=10"
+    },
+    "observed": {
+     "body": "{\"total\": 294.91, \"rate\": 10.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 268.1,
+     "rate": 10
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=639.2466242088188&rate=1"
+    },
+    "observed": {
+     "body": "{\"total\": 645.64, \"rate\": 1.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 639.2466242088188,
+     "rate": 1
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=995.125&rate=7.5"
+    },
+    "observed": {
+     "body": "{\"total\": 1069.76, \"rate\": 7.5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 995.125,
+     "rate": 7.5
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=894.16&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 1788.32, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 894.16,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=133.39048936867314&rate=100"
+    },
+    "observed": {
+     "body": "{\"total\": 266.78, \"rate\": 100.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 133.39048936867314,
+     "rate": 100
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=858.0&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 926.64, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 858.0,
+     "rate": 8
+    }
+   },
+   {
+    "case": {
+     "path": "/price?amount=143.9&rate=8"
+    },
+    "observed": {
+     "body": "{\"total\": 155.41, \"rate\": 8.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {
+     "amount": 143.9,
+     "rate": 8
+    }
+   }
+  ],
+  "health": [
+   {
+    "case": {
+     "path": "/health"
+    },
+    "observed": {
+     "body": "ok\n",
+     "header:allow": null,
+     "header:content-type": "text/plain",
+     "status": 200
+    },
+    "values": {}
+   }
+  ],
+  "list": [
+   {
+    "case": {
+     "path": "/items"
+    },
+    "observed": {
+     "body": "{\"items\": [{\"id\": 1, \"name\": \"Lamp\", \"price\": 24.5}, {\"id\": 2, \"name\": \"Desk\", \"price\": 180.0}, {\"id\": 3, \"name\": \"Chair\", \"price\": 75.25}, {\"id\": 4, \"name\": \"Shelf\", \"price\": 49.99}, {\"id\": 5, \"name\": \"Rug\", \"price\": 120.0}], \"count\": 5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {}
+   }
+  ],
+  "list-trailing-slash": [
+   {
+    "case": {
+     "path": "/items/"
+    },
+    "observed": {
+     "body": "{\"items\": [{\"id\": 1, \"name\": \"Lamp\", \"price\": 24.5}, {\"id\": 2, \"name\": \"Desk\", \"price\": 180.0}, {\"id\": 3, \"name\": \"Chair\", \"price\": 75.25}, {\"id\": 4, \"name\": \"Shelf\", \"price\": 49.99}, {\"id\": 5, \"name\": \"Rug\", \"price\": 120.0}], \"count\": 5}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {}
+   }
+  ],
+  "one-item": [
+   {
+    "case": {
+     "path": "/items/3"
+    },
+    "observed": {
+     "body": "{\"id\": 3, \"name\": \"Chair\", \"price\": 75.25}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {}
+   }
+  ],
+  "post-is-refused": [
+   {
+    "case": {
+     "body": {
+      "name": "Sofa"
+     },
+     "method": "POST",
+     "path": "/items"
+    },
+    "observed": {
+     "body": "Method Not Allowed\n",
+     "header:allow": "GET",
+     "header:content-type": "text/plain",
+     "status": 405
+    },
+    "values": {}
+   }
+  ],
+  "price-default-rate": [
+   {
+    "case": {
+     "path": "/price?amount=100"
+    },
+    "observed": {
+     "body": "{\"total\": 120.0, \"rate\": 20.0}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 200
+    },
+    "values": {}
+   }
+  ],
+  "price-missing-amount": [
+   {
+    "case": {
+     "path": "/price"
+    },
+    "observed": {
+     "body": "{\"error\": \"amount and rate must be numbers\"}",
+     "header:allow": null,
+     "header:content-type": "application/json",
+     "status": 400
+    },
+    "values": {}
+   }
+  ],
+  "unknown-path": [
+   {
+    "case": {
+     "path": "/nope"
+    },
+    "observed": {
+     "body": "Not Found\n",
+     "header:allow": null,
+     "header:content-type": "text/plain",
+     "status": 404
+    },
+    "values": {}
+   }
+  ]
+ },
+ "seed": 7,
+ "title": "Catalogue API: if/else handler to route table",
+ "unstable": {}
+}

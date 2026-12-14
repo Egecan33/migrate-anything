@@ -1,0 +1,267 @@
+"""Run probes against one implementation and return what was observed.
+
+Three kinds of target cover most migrations:
+
+- ``command``: a program run once per case (any language).
+- ``serve``: a server started once, then sent HTTP requests.
+- ``url``: a service that is already running somewhere (another platform, another region).
+- ``python``: a Python function called once per case, in its own process.
+
+An observation is a flat dict of named fields (``stdout``, ``exit``,
+``status``, ``result``, ...) so that every kind is compared the same way.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import http.client
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+Observation = dict[str, Any]
+
+PY_RUNNER = r"""
+import importlib, json, sys
+sys.path.insert(0, sys.argv[1])
+module, _, name = sys.argv[2].partition(":")
+fn = importlib.import_module(module)
+for part in name.split("."):
+    fn = getattr(fn, part)
+for line in sys.stdin:
+    case = json.loads(line)
+    out = {"result": None, "raises": None}
+    try:
+        value = fn(*case.get("call", []), **case.get("kwargs", {}))
+        try:
+            out["result"] = json.dumps(value, sort_keys=True, ensure_ascii=False)
+        except (TypeError, ValueError):
+            out["result"] = repr(value)
+    except BaseException as e:
+        out["raises"] = type(e).__name__
+    sys.stdout.write("\x1e" + json.dumps(out) + "\n")
+    sys.stdout.flush()
+"""
+
+
+class TargetError(Exception):
+    pass
+
+
+def kind(target: dict[str, Any]) -> str:
+    found = [k for k in ("command", "serve", "url", "python") if k in target]
+    if len(found) != 1:
+        raise TargetError(f"a target needs exactly one of \"command\", \"serve\", \"url\" or \"python\"; got {sorted(target)}")
+    return found[0]
+
+
+def family(target: dict[str, Any]) -> str:
+    """Targets of one family give the same kind of observation, so they can be compared."""
+    k = kind(target)
+    return "http" if k in ("serve", "url") else k
+
+
+ENV_REF = re.compile(r"\$\{env:([A-Za-z_][A-Za-z0-9_]*)\}")
+
+
+def secrets_in(target: dict[str, Any]) -> dict[str, str]:
+    """Environment variables a target refers to as ``${env:NAME}``, with their values."""
+    out = {}
+    for name in ENV_REF.findall(json.dumps(target)):
+        if name not in os.environ:
+            raise TargetError(f"the environment variable {name} is not set (the target refers to ${{env:{name}}})")
+        out[name] = os.environ[name]
+    return out
+
+
+def _resolve(value: Any, secrets: dict[str, str]) -> Any:
+    if isinstance(value, str):
+        return ENV_REF.sub(lambda m: secrets[m.group(1)], value)
+    if isinstance(value, dict):
+        return {k: _resolve(v, secrets) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_resolve(v, secrets) for v in value]
+    return value
+
+
+def _redact(obs: Observation, secrets: dict[str, str]) -> Observation:
+    """Keep secret values out of everything that gets written to disk."""
+    for field, v in obs.items():
+        if isinstance(v, str):
+            for name, secret in secrets.items():
+                if secret and secret in v:
+                    v = v.replace(secret, f"<SECRET:{name}>")
+            obs[field] = v
+    return obs
+
+
+def run(target: dict[str, Any], cases: list[dict[str, Any]], base: Path, timeout: float = 10.0,
+        headers: list[str] | None = None) -> list[Observation]:
+    """Observe ``target`` on every case, in order."""
+    k = kind(target)
+    secrets = secrets_in(target)
+    if secrets:
+        target = _resolve(target, secrets)
+        return [_redact(o, secrets) for o in _run(k, target, cases, base, timeout, headers)]
+    return _run(k, target, cases, base, timeout, headers)
+
+
+def _run(k: str, target: dict[str, Any], cases: list[dict[str, Any]], base: Path, timeout: float,
+         headers: list[str] | None) -> list[Observation]:
+    if k == "command":
+        with ThreadPoolExecutor(min(8, os.cpu_count() or 2)) as pool:
+            return list(pool.map(lambda c: _run_command(target, c, base, timeout), cases))
+    if k == "serve":
+        return _run_server(target, cases, base, timeout, headers or [])
+    if k == "url":
+        from urllib.parse import urlsplit
+        u = urlsplit(target["url"])
+        if u.scheme not in ("http", "https") or not u.hostname:
+            raise TargetError(f"url must start with http:// or https://, got {target['url']!r}")
+        where = (u.scheme, u.hostname, u.port, u.path.rstrip("/"), target.get("headers", {}))
+        with ThreadPoolExecutor(target.get("parallel", 4)) as pool:
+            return list(pool.map(lambda c: _request(where, c, timeout, headers or []), cases))
+    return _run_python(target, cases, base, timeout)
+
+
+# ---- command ------------------------------------------------------------------
+
+
+def _argv(parts: list[str], base: Path) -> list[str]:
+    """Make file arguments absolute, so the program can run from a scratch folder."""
+    return [str((base / p).resolve()) if (base / p).is_file() else p for p in parts]
+
+
+def _run_command(target: dict[str, Any], case: dict[str, Any], base: Path, timeout: float) -> Observation:
+    with tempfile.TemporaryDirectory(prefix="mga-") as tmp:
+        box = Path(tmp).resolve()
+        given = case.get("files", {})
+        for name, content in given.items():
+            path = box / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+        argv = _argv(target["command"], base) + [str(a) for a in case.get("args", [])]
+        env = {**os.environ, "TZ": "UTC", "PYTHONHASHSEED": "0", **target.get("env", {}), **case.get("env", {})}
+        obs: Observation = {}
+        try:
+            p = subprocess.run(argv, input=case.get("stdin", "").encode("utf-8"), capture_output=True, cwd=box,
+                               env=env, timeout=timeout)
+            obs["exit"] = p.returncode
+            obs["stdout"] = _text(p.stdout, box)
+            obs["stderr"] = _text(p.stderr, box)
+        except subprocess.TimeoutExpired:
+            obs.update(exit="timeout", stdout="", stderr="")
+        except OSError as e:
+            raise TargetError(f"could not run {argv[0]!r}: {e}") from e
+        for path in sorted(box.rglob("*")):
+            if path.is_file():
+                name = path.relative_to(box).as_posix()
+                data = path.read_bytes()
+                if name in given and data == given[name].encode("utf-8"):
+                    continue  # an input the program left alone
+                obs[f"file:{name}"] = _text(data, box)
+        return obs
+
+
+def _text(data: bytes, box: Path | None = None) -> str:
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return f"<{len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()[:16]}>"
+    return text.replace(str(box), "<DIR>") if box else text
+
+
+# ---- serve --------------------------------------------------------------------
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def _run_server(target: dict[str, Any], cases: list[dict[str, Any]], base: Path, timeout: float,
+                headers: list[str]) -> list[Observation]:
+    port = _free_port()
+    argv = [a.replace("${port}", str(port)) for a in _argv(target["serve"], base)]
+    env = {**os.environ, "TZ": "UTC", "PYTHONHASHSEED": "0", "PORT": str(port), **target.get("env", {})}
+    proc = subprocess.Popen(argv, cwd=base / target.get("cwd", "."), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    try:
+        deadline = time.time() + target.get("startup", 10)
+        while True:
+            if proc.poll() is not None:
+                raise TargetError(f"the server exited at once: {proc.stderr.read().decode('utf-8', 'replace')[-400:]}")
+            try:
+                socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+                break
+            except OSError:
+                if time.time() > deadline:
+                    raise TargetError(f"the server did not open port {port} within {target.get('startup', 10)}s") from None
+                time.sleep(0.05)
+        return [_request(("http", "127.0.0.1", port, "", target.get("headers", {})), c, timeout, headers) for c in cases]
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(3)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        proc.stderr.close()
+
+
+def _request(where: tuple, case: dict[str, Any], timeout: float, headers: list[str]) -> Observation:
+    scheme, host, port, prefix, always = where
+    body = case.get("body")
+    if body is not None and not isinstance(body, str):
+        body = json.dumps(body)
+    conn = (http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection)(host, port, timeout=timeout)
+    try:
+        from urllib.parse import quote
+        conn.request(case.get("method", "GET"), prefix + quote(case.get("path", "/"), safe="/?&=%+,;:@-._~"),
+                     body=body.encode("utf-8") if body is not None else None, headers={**always, **case.get("headers", {})})
+        r = conn.getresponse()
+        obs: Observation = {"status": r.status, "body": _text(r.read())}
+        for h in headers:
+            obs[f"header:{h.lower()}"] = r.getheader(h)
+        return obs
+    except (OSError, http.client.HTTPException) as e:
+        return {"status": f"no response ({type(e).__name__})", "body": ""}
+    finally:
+        conn.close()
+
+
+# ---- python -------------------------------------------------------------------
+
+
+def _run_python(target: dict[str, Any], cases: list[dict[str, Any]], base: Path, timeout: float) -> list[Observation]:
+    exe = target.get("executable", sys.executable)
+    root = str((base / target.get("path", ".")).resolve())
+    out: list[Observation] = []
+    todo = list(cases)
+    while todo:  # one process handles many cases; a crash or hang costs only the case that caused it
+        proc = subprocess.Popen([exe, "-c", PY_RUNNER, root, target["python"]], stdin=subprocess.PIPE,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=root,
+                                env={**os.environ, "TZ": "UTC", "PYTHONHASHSEED": "0"})
+        try:
+            stdout, stderr = proc.communicate("".join(json.dumps(c) + "\n" for c in todo).encode("utf-8"),
+                                              timeout=timeout * max(1, len(todo)) if len(todo) > 1 else timeout)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            stdout, stderr = proc.communicate()
+        lines = [ln[1:] for ln in stdout.decode("utf-8", "replace").split("\n") if ln.startswith("\x1e")]
+        done = [json.loads(ln) for ln in lines]
+        out.extend(done)
+        todo = todo[len(done):]
+        if todo and (proc.returncode != 0 or len(done) < len(lines) + 1):
+            if not done and b"Error" in stderr and len(out) == 0:
+                raise TargetError(f"could not call {target['python']}: {stderr.decode('utf-8', 'replace').strip()[-400:]}")
+            out.append({"result": None, "raises": "<process died or hung>"})
+            todo = todo[1:]
+    return out

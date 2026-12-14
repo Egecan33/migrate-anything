@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Migrate-Anything · example reports</title>
+<style>
+:root{--bg:#f6f6f4;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:48px 20px}h1{font-size:34px;margin:0 0 6px;letter-spacing:-.02em}p{color:var(--ink2);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+a.card{display:block;background:var(--surface);border:1px solid var(--grid);border-radius:12px;padding:16px 18px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--ink2)}a.card b{display:block;margin-bottom:4px}a.card span{color:var(--ink2);font-size:14px}
+h2{font-size:17px;margin:34px 0 12px}footer{margin-top:40px;font-size:14px;color:var(--ink2)}footer a{color:inherit}
+</style><main>
+<h1>Migrate-Anything</h1><p>Migrate anything. Prove nothing broke. These reports are produced by <code>mga compare</code> on the examples in the repository.</p>
+<h2>First ports: what the harness found</h2><div class="grid">
+<a class="card" href="reports/invoice-cli-first-port.html"><b>Invoice CLI</b><span>JavaScript to Python</span></a>
+<a class="card" href="reports/catalog-api-first-port.html"><b>Catalogue API</b><span>if/else handler to route table</span></a>
+<a class="card" href="reports/shipping-lib-first-port.html"><b>Shipping quotes</b><span>float branches to a Decimal rate table</span></a></div>
+<h2>After the fixes</h2><div class="grid">
+<a class="card" href="reports/cutover.html"><b>Cutover board</b><span>three services and their settings</span></a>
+<a class="card" href="reports/invoice-cli.html"><b>Invoice CLI</b><span>one accepted change</span></a>
+<a class="card" href="reports/catalog-api.html"><b>Catalogue API</b><span>identical</span></a>
+<a class="card" href="reports/shipping-lib.html"><b>Shipping quotes</b><span>identical</span></a></div>
+<footer><a href="https://github.com/Egecan33/migrate-anything">github.com/Egecan33/migrate-anything</a></footer></main></html>

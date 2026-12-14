@@ -1,0 +1,31 @@
+<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Shipping quotes: branches to a rate table (first port) · migration report</title><style>
+:root{--bg:#f6f6f4;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--good:#0aac23;--goodink:#006c10;--warn:#fbb315;
+--warnink:#8a5a00;--crit:#dc3c3d;--critink:#b3261e;--code:#f1f1ee;--old:#fdeceb;--new:#e8f6ea}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;
+--goodink:#53c556;--warnink:#fbb315;--critink:#f0706f;--code:#222;--old:#3a1f1f;--new:#18331c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 64px}h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:36px 0 12px}h3{font-size:15px;margin:0 0 8px}.sub{color:var(--ink2);margin:0}
+.card{background:var(--surface);border:1px solid var(--grid);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}.tiles .card{margin:0}
+.tile b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2}.tile span{color:var(--ink2);font-size:13px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--ink2);font-size:12.5px;text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid)}
+td{padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}tr:last-child td{border-bottom:0}td.num,th.num{text-align:right}
+code,pre{font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{margin:0;padding:8px 10px;border-radius:8px;background:var(--code);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;color:#fff;font-size:11px}
+.pass{color:var(--goodink)}.pass i{background:var(--good)}.edge{color:var(--warnink)}.edge i{background:var(--warn);color:#0b0b0b}
+.fail{color:var(--critink)}.fail i{background:var(--crit)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.pair div>span,.lab{font-size:12px;color:var(--ink2);display:block;margin:6px 0 3px}
+.o pre{background:var(--old)}.n pre{background:var(--new)}@media (max-width:640px){.pair{grid-template-columns:1fr}}
+.bar{height:10px;border-radius:5px;background:var(--crit);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;background:var(--good)}
+footer{margin-top:40px;color:var(--ink2);font-size:13px}.scroll{overflow-x:auto}.why{color:var(--ink2);font-size:13.5px;margin:6px 0 0}
+</style><main><h1>Shipping quotes: branches to a rate table (first port)</h1><p class='sub'>1113 differences to resolve · seed 7 · the old implementation's recorded behaviour, replayed against the new one</p><div class="tiles"><div class="card tile"><b>63.0%</b><span>of compared outputs identical</span></div><div class="card tile"><b>1,503</b><span>cases replayed</span></div><div class="card tile"><b>1,113</b><span>differences</span></div><div class="card tile"><b>0</b><span>accepted changes</span></div><div class="card tile"><b>0</b><span>unstable outputs skipped</span></div></div><div class="bar" role="img" aria-label="63.0% identical"><i style="width:62.97%"></i></div><h2>Probes</h2><div class="card scroll"><table><tr><th>Status</th><th>Probe</th><th class="num">Cases</th><th class="num">Differences</th><th class="num">Accepted</th></tr><tr><td><span class="pill pass"><i>✓</i>same</span></td><td><code>small-domestic</code></td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td></tr><tr><td><span class="pill pass"><i>✓</i>same</span></td><td><code>express-freight</code></td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td></tr><tr><td><span class="pill pass"><i>✓</i>same</span></td><td><code>unknown-zone</code></td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td></tr><tr><td><span class="pill fail"><i>✕</i>different</span></td><td><code>any-quote</code></td><td class='num'>1,500</td><td class='num'>1,113</td><td class='num'>0</td></tr></table></div><h2>Differences</h2><div class="card"><h3><code>any-quote</code> · 1113 difference(s) in 1500 case(s)</h3><span class='lab'>Smallest input that still differs</span><pre>{
+ &quot;call&quot;: [
+  0.0,
+  &quot;TR&quot;,
+  false
+ ]
+}</pre><div class="pair"><div class="o"><span>old · <code>raises</code></span><pre>ValueError</pre></div><div class="n"><span>new · <code>raises</code></span><pre>(nothing)</pre></div></div><p class='why'>1113 differing outputs across fields: raises, result</p></div><footer>Made with Migrate-Anything. The baseline was recorded from the old implementation; every case was run again on the new one and compared field by field.</footer></main></html>
