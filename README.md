@@ -92,6 +92,15 @@ You describe both sides and the probes in one `migrate.json`:
 
 `serve` and `url` mix freely, so the old side can be the box in the old data centre and the new side a container on your laptop.
 
+An HTTP probe can be several requests in a row, for behaviour that needs state: create a record, then read it back. `save` takes a value from a response (`json:id`, `header:Location`, `status` or `body`) and `${id}` puts it into later steps. Each side reads back what it created itself, so an old service that numbers from 1 and a new one that hands out other ids still compare. Fields are numbered by step (`1.status`, `2.body`), and a `compare` rule for `body` covers `2.body` too.
+
+```json
+{"name": "create-then-read", "compare": {"1.body": "ignore"}, "steps": [
+  {"method": "POST", "path": "/notes", "body": {"title": "${title}"}, "save": {"id": "json:id"}},
+  {"path": "/notes/${id}"}],
+ "fuzz": {"title": {"text": {"max": 20, "alphabet": "unicode"}}}, "cases": 50}
+```
+
 ## Built for an agent that works alone
 
 A migration is long, and an agent that rereads everything each turn burns its context before the work is done. Three commands keep the loop small:

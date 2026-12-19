@@ -327,3 +327,101 @@ def test_the_skill_installs_into_a_project(tmp_path, capsys):
     assert "mga status" in (tmp_path / "AGENTS.md").read_text()
     main(["skill", "--install", str(tmp_path)])
     assert (tmp_path / "AGENTS.md").read_text().count("## Migrations (migrate-anything)") == 1
+
+
+# ---- probes with several steps ----------------------------------------------------
+
+NOTES = r'''
+import json, sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
+FIRST_ID, BUG, SPACE = int(sys.argv[2]), sys.argv[3] == "bug", sys.argv[3] == "spaced"
+NOTES = {}
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def send(self, status, obj, extra=None):
+        data = json.dumps(obj, indent=2 if SPACE else None).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        nid = FIRST_ID + len(NOTES)
+        NOTES[nid] = {"title": body["title"] if BUG else body["title"].strip(), "done": False}
+        self.send(201, {"id": nid}, {"Location": f"/notes/{nid}"})
+    def do_GET(self):
+        raw = self.path.rsplit("/", 1)[-1]
+        if raw.isdigit() and int(raw) in NOTES:
+            self.send(200, NOTES[int(raw)])
+        else:
+            self.send(404, {"error": "not found"})
+HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+'''
+
+
+def notes_project(tmp_path, probes):
+    cfg = {"old": {"serve": ["python3", "notes.py", "${port}", "1", "-"]},
+           "new": {"serve": ["python3", "notes.py", "${port}", "500", "spaced"]},
+           "compare": {"body": "json"}, "probes": probes}
+    return project(tmp_path, cfg, {"notes.py": NOTES})
+
+
+def test_a_probe_can_create_then_read_what_it_created(tmp_path):
+    def create_then_read(title):
+        return [{"method": "POST", "path": "/notes", "body": {"title": title}, "save": {"id": "json:id", "where": "header:Location"}},
+                {"path": "/notes/${id}"},
+                {"path": "${where}"}]
+    d = notes_project(tmp_path, [
+        {"name": "create-then-read", "steps": create_then_read(" Milk "), "compare": {"1.body": "ignore", "1.header:location": "ignore"}},
+        {"name": "any-title", "steps": create_then_read("${title}"), "compare": {"1.body": "ignore", "1.header:location": "ignore"},
+         "fuzz": {"title": {"choice": ["a", " padded ", "", "é "]}}, "cases": 4},
+    ])
+    cfg = core.load(d)
+    cfg["headers"] = ["Location"]
+    base = core.record(cfg)
+    first = base["probes"]["create-then-read"][0]["observed"]
+    assert first["1.status"] == 201 and first["2.status"] == 200 and first["3.status"] == 200
+    assert first["1.header:location"] == "/notes/1"
+    # The new side numbers its notes from 500 and indents its JSON; each side reads back its own note.
+    good = core.compare(cfg, base)
+    assert good["totals"]["different"] == 0 and good["totals"]["same"] > 0
+    cfg["new"] = {"serve": ["python3", "notes.py", "${port}", "500", "bug"]}
+    bad = core.compare(cfg, base)
+    fields = {d["field"] for p in bad["probes"] for d in p["differences"]}
+    assert fields == {"2.body", "3.body"}
+    assert next(p for p in bad["probes"] if p["probe"] == "any-title")["smallest"]["values"]["title"] in (" padded ", "é ")
+
+
+def test_a_value_that_cannot_be_saved_stops_the_steps_the_same_way_on_both_sides(tmp_path):
+    d = notes_project(tmp_path, [{"name": "p", "steps": [
+        {"method": "POST", "path": "/notes", "body": {"title": "x"}, "save": {"id": "json:missing.0"}},
+        {"path": "/notes/${id}"}], "compare": {"1.body": "ignore"}}])
+    cfg = core.load(d)
+    obs = core.record(cfg)["probes"]["p"][0]["observed"]
+    assert obs["2.status"] == "not sent: step 1 gave no value for id (json:missing.0)" and obs["2.body"] == ""
+    assert core.compare(cfg, core.record(cfg))["totals"]["different"] == 0
+
+
+def test_steps_are_checked_when_the_config_loads(tmp_path):
+    serve = {"serve": ["python3", "s.py"]}
+    for probe, word in [({"name": "p", "steps": []}, "at least one step"),
+                        ({"name": "p", "path": "/a", "steps": [{"path": "/a"}]}, "inside the steps"),
+                        ({"name": "p", "steps": [{"path": "/a", "args": ["x"]}]}, "unknown key"),
+                        ({"name": "p", "steps": [{"path": "/a", "save": {"id": "xml:id"}}]}, "save"),
+                        ({"name": "p", "steps": [{"path": "/a", "save": {"n": "status"}}], "fuzz": {"n": {"int": [0, 1]}}}, "fuzz")]:
+        with pytest.raises(core.ConfigError, match=word):
+            core.load(project(tmp_path, {"old": serve, "new": serve, "probes": [probe]}))
+    with pytest.raises(core.ConfigError, match="HTTP"):
+        core.load(project(tmp_path, {"old": {"command": ["a"]}, "new": {"command": ["a"]},
+                                     "probes": [{"name": "p", "steps": [{"path": "/a"}]}]}))
+
+
+def test_saved_values_are_read_from_json_headers_status_and_body():
+    obs = {"status": 201, "body": '{"items": [{"id": 7}]}', "header:location": "/x/7"}
+    assert targets.pick(obs, "json:items.0.id") == 7
+    assert targets.pick(obs, "header:Location") == "/x/7"
+    assert targets.pick(obs, "status") == 201
+    assert targets.pick(obs, "body") == obs["body"]
+    assert targets.pick(obs, "json:items.3.id") is None and targets.pick({"body": "no"}, "json:id") is None
