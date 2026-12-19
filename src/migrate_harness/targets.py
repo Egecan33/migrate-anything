@@ -216,7 +216,57 @@ def _run_server(target: dict[str, Any], cases: list[dict[str, Any]], base: Path,
         proc.stderr.close()
 
 
+STEP = {"method", "path", "headers", "body", "save"}
+SAVE = re.compile(r"^(status|body|json:.+|header:.+)$")
+
+
 def _request(where: tuple, case: dict[str, Any], timeout: float, headers: list[str]) -> Observation:
+    if "steps" not in case:
+        return _send(where, case, timeout, headers)[0]
+    # Several requests in order, against the same running service. A value saved from one
+    # response (an id, a Location) fills ``${name}`` in later steps, so each side reads back
+    # what it created itself even when the two sides number things differently.
+    from . import gen
+    obs: Observation = {}
+    saved: dict[str, Any] = {}
+    stop = None
+    for i, step in enumerate(case["steps"], 1):
+        if stop:
+            obs.update({f"{i}.status": stop, f"{i}.body": ""})
+            continue
+        got, raw = _send(where, gen.fill({k: v for k, v in step.items() if k != "save"}, saved), timeout, headers)
+        obs.update({f"{i}.{k}": v for k, v in got.items()})
+        for name, spec in step.get("save", {}).items():
+            value = pick(raw, spec)
+            if value is None:
+                stop = f"not sent: step {i} gave no value for {name} ({spec})"
+            else:
+                saved[name] = value
+    return obs
+
+
+def pick(obs: Observation, spec: str) -> Any:
+    """The value a step saves: ``status``, ``body``, ``header:Name`` or ``json:a.0.b``. None if absent."""
+    if spec in ("status", "body"):
+        return obs.get(spec)
+    if spec.startswith("header:"):
+        return obs.get("header:" + spec[7:].lower())
+    try:
+        value = json.loads(obs.get("body") or "")
+    except ValueError:
+        return None
+    for part in spec[5:].split("."):
+        if isinstance(value, dict) and part in value:
+            value = value[part]
+        elif isinstance(value, list) and part.lstrip("-").isdigit() and -len(value) <= int(part) < len(value):
+            value = value[int(part)]
+        else:
+            return None
+    return value
+
+
+def _send(where: tuple, case: dict[str, Any], timeout: float, headers: list[str]) -> tuple[Observation, Observation]:
+    """One request: the observation, and the same with every response header (for saving values)."""
     scheme, host, port, prefix, always = where
     body = case.get("body")
     if body is not None and not isinstance(body, str):
@@ -228,11 +278,13 @@ def _request(where: tuple, case: dict[str, Any], timeout: float, headers: list[s
                      body=body.encode("utf-8") if body is not None else None, headers={**always, **case.get("headers", {})})
         r = conn.getresponse()
         obs: Observation = {"status": r.status, "body": _text(r.read())}
+        raw = {**obs, **{f"header:{k.lower()}": v for k, v in r.getheaders()}}
         for h in headers:
             obs[f"header:{h.lower()}"] = r.getheader(h)
-        return obs
+        return obs, raw
     except (OSError, http.client.HTTPException) as e:
-        return {"status": f"no response ({type(e).__name__})", "body": ""}
+        obs = {"status": f"no response ({type(e).__name__})", "body": ""}
+        return obs, obs
     finally:
         conn.close()
 

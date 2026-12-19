@@ -17,7 +17,7 @@ Run `mga status <dir>` first, and again whenever you are unsure what to do. It r
    - `{"serve": ["python3", "old/server.py", "${port}"]}`: a server started for the test.
    - `{"url": "https://old.example.com", "headers": {"Authorization": "Bearer ${env:OLD_TOKEN}"}}`: a service already running on another platform or region. `serve` and `url` can be mixed.
    - `{"python": "module:function", "path": "old"}`: a Python function.
-3. **Write probes before touching the new code.** One probe per behaviour: `args`/`stdin`/`files` for commands, `method`/`path`/`body` for HTTP, `call`/`kwargs` for functions. Add a fuzz probe for every input that takes free values:
+3. **Write probes before touching the new code.** One probe per behaviour: `args`/`stdin`/`files` for commands, `method`/`path`/`body` for HTTP, `call`/`kwargs` for functions. For state (create, then read), an HTTP probe takes `"steps"`: a list of requests where `"save": {"id": "json:id"}` keeps a value and `${id}` uses it in a later step; fields become `1.status`, `2.body`. Add a fuzz probe for every input that takes free values:
    `{"name": "any-amount", "path": "/price?amount=${amount}", "fuzz": {"amount": {"float": [0, 1000]}}, "cases": 300}`.
    Generators: `int`, `float`, `choice`, `text` (`alphabet`: ascii, letters, digits, unicode, words), `list`, `date`, `bool`. Cover error paths, empty input and odd input, not only the happy path.
 4. **Record while the old side still works.** `mga record <dir>`. If it reports unstable outputs, add the suggested name to `"mask"` (timestamps, dates, uuids, addresses, durations, epochs) or set that field to `"ignore"` under `"compare"`, then record again.

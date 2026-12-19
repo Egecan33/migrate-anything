@@ -11,7 +11,7 @@ from . import gen, targets
 
 TOP = {"title", "seed", "old", "new", "probes", "compare", "mask", "headers", "accept", "timeout", "float_tolerance", "repeats",
        "include", "env"}
-PROBE = {"name", "args", "stdin", "env", "files", "method", "path", "headers", "body", "call", "kwargs", "fuzz", "cases", "compare"}
+PROBE = {"name", "args", "stdin", "env", "files", "method", "path", "headers", "body", "call", "kwargs", "fuzz", "cases", "compare", "steps"}
 MODES = ("exact", "ignore", "json", "unordered", "trimmed")
 MASKS = {
     "timestamps": (re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?"), "<TIME>"),
@@ -97,6 +97,8 @@ def load(path: str | Path) -> dict[str, Any]:
                 gen.check(spec)
         except gen.SpecError as e:
             raise ConfigError(f"{where} ({p['name']}): {e}") from e
+        if "steps" in p:
+            _check_steps(cfg, p, where)
         if "fuzz" in p:
             p.setdefault("cases", 100)
     for a in cfg["accept"]:
@@ -105,6 +107,26 @@ def load(path: str | Path) -> dict[str, Any]:
         if a["probe"] not in names:
             raise ConfigError(f"{path}: accept names the unknown probe {a['probe']!r}")
     return cfg
+
+
+def _check_steps(cfg: dict[str, Any], p: dict[str, Any], where: str) -> None:
+    where = f"{where} ({p['name']})"
+    if targets.family(cfg["old"]) != "http":
+        raise ConfigError(f"{where}: \"steps\" are HTTP requests, so both sides must be serve or url")
+    inside = sorted(set(p) & targets.STEP)
+    if inside or set(p) & {"args", "stdin", "env", "files", "call", "kwargs"}:
+        raise ConfigError(f"{where}: with \"steps\", put method, path, headers and body inside the steps")
+    if not isinstance(p["steps"], list) or not p["steps"] or not all(isinstance(s, dict) for s in p["steps"]):
+        raise ConfigError(f"{where}: \"steps\" must list at least one step (a request)")
+    for i, step in enumerate(p["steps"], 1):
+        extra = sorted(set(step) - targets.STEP)
+        if extra:
+            raise ConfigError(f"{where}: step {i} has unknown key(s) {extra}; allowed: {sorted(targets.STEP)}")
+        for name, spec in step.get("save", {}).items():
+            if not isinstance(spec, str) or not targets.SAVE.match(spec):
+                raise ConfigError(f"{where}: step {i} save.{name} must be status, body, header:Name or json:path.to.value")
+            if name in p.get("fuzz", {}):
+                raise ConfigError(f"{where}: step {i} saves {name!r}, which is also a fuzz variable")
 
 
 def expand(cfg: dict[str, Any], probe: dict[str, Any]) -> list[tuple[dict[str, Any], dict[str, Any]]]:
@@ -135,12 +157,13 @@ def mask(value: Any, names: list[str]) -> Any:
 
 
 def mode_for(cfg: dict[str, Any], probe: dict[str, Any], field: str) -> str:
+    """The most specific rule wins: ``2.header:etag``, ``2.header``, then the same without the step number."""
+    plain = re.sub(r"^\d+\.", "", field)
+    names = [field, field.split(":", 1)[0]] + ([plain, plain.split(":", 1)[0]] if plain != field else [])
     for table in (probe.get("compare", {}), cfg["compare"]):
-        if field in table:
-            return table[field]
-        head = field.split(":", 1)[0]
-        if head in table:
-            return table[head]
+        for name in names:
+            if name in table:
+                return table[name]
     return "exact"
 
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- HTTP probes can chain requests with `steps`, for behaviour that needs state (create, then read). A step can `save` a value from its response (`json:path`, `header:Name`, `status`, `body`) and later steps use it as `${name}`, so each side reads back its own ids.
+
 ## 0.1.0
 
 First release.
