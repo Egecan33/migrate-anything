@@ -14,7 +14,7 @@ Run `mga status <dir>` first, and again whenever you are unsure what to do. It r
 1. **Install.** `pip install git+https://github.com/Egecan33/migrate-anything` (Python 3.10+, no dependencies). `mga init migration/` writes a working example to copy from.
 2. **Describe both sides in `migrate.json`.** `old` and `new` are one of:
    - `{"command": ["node", "old/tool.js"]}`: a program run once per case, any language.
-   - `{"serve": ["python3", "old/server.py", "${port}"]}`: a server started for the test.
+   - `{"serve": ["python3", "old/server.py", "${port}"]}`: a server started for the test. Add `"fresh": true` when cases must not see each other's records (lists, counts, unique names): every case gets a new server, and `${dir}` in the command or `env` is an empty folder for its database file.
    - `{"url": "https://old.example.com", "headers": {"Authorization": "Bearer ${env:OLD_TOKEN}"}}`: a service already running on another platform or region. `serve` and `url` can be mixed.
    - `{"python": "module:function", "path": "old"}`: a Python function.
 3. **Write probes before touching the new code.** One probe per behaviour: `args`/`stdin`/`files` for commands, `method`/`path`/`body` for HTTP, `call`/`kwargs` for functions. For state (create, then read), an HTTP probe takes `"steps"`: a list of requests where `"save": {"id": "json:id"}` keeps a value and `${id}` uses it in a later step; fields become `1.status`, `2.body`. Add a fuzz probe for every input that takes free values:

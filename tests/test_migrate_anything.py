@@ -425,3 +425,91 @@ def test_saved_values_are_read_from_json_headers_status_and_body():
     assert targets.pick(obs, "status") == 201
     assert targets.pick(obs, "body") == obs["body"]
     assert targets.pick(obs, "json:items.3.id") is None and targets.pick({"body": "no"}, "json:id") is None
+
+
+# ---- a service started fresh for every case ----------------------------------------
+
+SHELF = r'''
+import json, os, sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
+STORE = sys.argv[2]  # "-" keeps the items in memory, anything else is a file
+ITEMS = []
+def items():
+    if STORE == "-":
+        return ITEMS
+    return json.load(open(STORE)) if os.path.exists(STORE) else []
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def send(self, status, obj):
+        self.send_response(status)
+        self.end_headers()
+        self.wfile.write(json.dumps(obj).encode())
+    def do_POST(self):
+        now = items() + [json.loads(self.rfile.read(int(self.headers["Content-Length"])))["title"]]
+        if STORE == "-":
+            ITEMS[:] = now
+        else:
+            json.dump(now, open(STORE, "w"))
+        self.send(201, {})
+    def do_GET(self):
+        self.send(200, items())
+HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+'''
+
+
+def shelf_lists(tmp_path, target):
+    """What each of four add-then-list cases sees on the shelf."""
+    side = {"serve": ["python3", "shelf.py", "${port}", "-"], **target}
+    probe = {"name": "add-then-list", "fuzz": {"title": {"choice": ["a", "b", "c", "d"]}}, "cases": 4, "steps": [
+        {"method": "POST", "path": "/items", "body": {"title": "${title}"}}, {"path": "/items"}]}
+    cfg = core.load(project(tmp_path, {"old": side, "new": side, "probes": [probe]}, {"shelf.py": SHELF}))
+    rows = core.record(cfg)["probes"]["add-then-list"]
+    return [(r["values"]["title"], json.loads(r["observed"]["2.body"])) for r in rows]
+
+
+def test_a_fresh_server_starts_every_case_with_an_empty_service(tmp_path):
+    lists = shelf_lists(tmp_path, {"fresh": True})
+    assert len(lists) == 4 and all(seen == [title] for title, seen in lists)
+
+
+def test_without_fresh_a_case_sees_what_earlier_cases_left(tmp_path):
+    assert [len(seen) for _, seen in shelf_lists(tmp_path, {})] == [1, 2, 3, 4]
+
+
+def test_the_dir_placeholder_is_an_empty_folder_for_every_server_start(tmp_path):
+    lists = shelf_lists(tmp_path, {"serve": ["python3", "shelf.py", "${port}", "${dir}/shelf.json"], "fresh": True})
+    assert len(lists) == 4 and all(seen == [title] for title, seen in lists)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["migrate.json", "shelf.py"]
+
+
+def test_fresh_is_refused_where_there_is_no_server_to_restart(tmp_path):
+    url = {"url": "http://127.0.0.1:9", "fresh": True}
+    with pytest.raises(core.ConfigError, match="fresh"):
+        core.load(project(tmp_path, {"old": url, "new": url, "probes": [{"name": "home", "path": "/"}]}))
+
+
+CHATTY = r'''
+import sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        sys.stderr.write("x" * 4096 + "\n")
+        sys.stderr.flush()
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"ok")
+HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+'''
+
+
+def test_a_server_that_logs_a_lot_keeps_answering(tmp_path):
+    (tmp_path / "chatty.py").write_text(CHATTY)
+    seen = targets.run({"serve": ["python3", "chatty.py", "${port}"]}, [{"path": "/"}] * 40, tmp_path, timeout=1)
+    assert [o["status"] for o in seen] == [200] * 40
+
+
+def test_a_server_that_dies_at_the_start_says_why(tmp_path):
+    (tmp_path / "broken.py").write_text("raise SystemExit('no database')")
+    with pytest.raises(targets.TargetError, match="no database"):
+        targets.run({"serve": ["python3", "broken.py", "${port}"]}, [{"path": "/"}], tmp_path)

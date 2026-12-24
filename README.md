@@ -101,6 +101,12 @@ An HTTP probe can be several requests in a row, for behaviour that needs state: 
  "fuzz": {"title": {"text": {"max": 20, "alphabet": "unicode"}}}, "cases": 50}
 ```
 
+A probe that lists or counts records needs a service that starts empty. `"fresh": true` on a `serve` target starts a new server for every case, and `${dir}` in its command or environment is an empty folder made for that server, a place for its database file:
+
+```json
+{"serve": ["python3", "server.py", "${port}", "--db", "${dir}/app.db"], "fresh": true}
+```
+
 ## Built for an agent that works alone
 
 A migration is long, and an agent that rereads everything each turn burns its context before the work is done. Three commands keep the loop small:

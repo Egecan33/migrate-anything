@@ -22,8 +22,11 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -182,38 +185,69 @@ def _text(data: bytes, box: Path | None = None) -> str:
 # ---- serve --------------------------------------------------------------------
 
 
+_ports_lock = threading.Lock()
+_ports_given: set[int] = set()
+
+
 def _free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    """A port nothing listens on, and that no other server of this run was given."""
+    with _ports_lock:
+        while True:
+            with socket.socket() as s:
+                s.bind(("127.0.0.1", 0))
+                port = s.getsockname()[1]
+            if port not in _ports_given:
+                _ports_given.add(port)
+                return port
 
 
 def _run_server(target: dict[str, Any], cases: list[dict[str, Any]], base: Path, timeout: float,
                 headers: list[str]) -> list[Observation]:
+    def serve(group: list[dict[str, Any]]) -> list[Observation]:
+        with _server(target, base) as port:
+            where = ("http", "127.0.0.1", port, "", target.get("headers", {}))
+            return [_request(where, c, timeout, headers) for c in group]
+
+    if not target.get("fresh"):
+        return serve(cases)
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 2)) as pool:  # a server per case, so no case sees another's data
+        return [obs for group in pool.map(lambda c: serve([c]), cases) for obs in group]
+
+
+@contextmanager
+def _server(target: dict[str, Any], base: Path) -> Iterator[int]:
+    """Start the server, wait until it listens, give its port, stop it."""
     port = _free_port()
-    argv = [a.replace("${port}", str(port)) for a in _argv(target["serve"], base)]
-    env = {**os.environ, "TZ": "UTC", "PYTHONHASHSEED": "0", "PORT": str(port), **target.get("env", {})}
-    proc = subprocess.Popen(argv, cwd=base / target.get("cwd", "."), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-    try:
-        deadline = time.time() + target.get("startup", 10)
-        while True:
-            if proc.poll() is not None:
-                raise TargetError(f"the server exited at once: {proc.stderr.read().decode('utf-8', 'replace')[-400:]}")
-            try:
-                socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
-                break
-            except OSError:
-                if time.time() > deadline:
-                    raise TargetError(f"the server did not open port {port} within {target.get('startup', 10)}s") from None
-                time.sleep(0.05)
-        return [_request(("http", "127.0.0.1", port, "", target.get("headers", {})), c, timeout, headers) for c in cases]
-    finally:
-        proc.terminate()
+    # The log goes to a file: a pipe nobody reads fills up and blocks a server that logs a lot.
+    with tempfile.TemporaryDirectory(prefix="mga-", ignore_cleanup_errors=True) as tmp, tempfile.TemporaryFile() as log:
+        def fill(value: str) -> str:
+            return value.replace("${port}", str(port)).replace("${dir}", tmp)
+
+        argv = [fill(a) for a in _argv(target["serve"], base)]
+        env = {**os.environ, "TZ": "UTC", "PYTHONHASHSEED": "0", "PORT": str(port),
+               **{k: fill(v) for k, v in target.get("env", {}).items()}}
+        proc = subprocess.Popen(argv, cwd=base / target.get("cwd", "."), env=env, stdout=subprocess.DEVNULL, stderr=log)
         try:
-            proc.wait(3)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-        proc.stderr.close()
+            deadline = time.time() + target.get("startup", 10)
+            while True:
+                if proc.poll() is not None:
+                    log.seek(0)
+                    raise TargetError(f"the server exited at once: {log.read().decode('utf-8', 'replace')[-400:]}")
+                try:
+                    socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+                    break
+                except OSError:
+                    if time.time() > deadline:
+                        raise TargetError(f"the server did not open port {port} within {target.get('startup', 10)}s") from None
+                    time.sleep(0.05)
+            yield port
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(3)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
 
 
 STEP = {"method", "path", "headers", "body", "save"}

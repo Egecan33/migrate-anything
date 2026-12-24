@@ -58,6 +58,8 @@ def load(path: str | Path) -> dict[str, Any]:
             targets.kind(cfg[side])
         except targets.TargetError as e:
             raise ConfigError(f"{path}: {side}: {e}") from e
+        if "fresh" in cfg[side] and "serve" not in cfg[side]:
+            raise ConfigError(f"{path}: {side}: \"fresh\" restarts the server for every case, so it needs a serve target")
     if targets.family(cfg["old"]) != targets.family(cfg["new"]):
         raise ConfigError(f"{path}: old and new must be comparable: both command, both python, or each of them serve or url")
     cfg["dir"] = str(path.parent.resolve())
